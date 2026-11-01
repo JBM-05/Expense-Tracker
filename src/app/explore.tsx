@@ -1,7 +1,6 @@
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
-import { BottomTabInset } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 const experiments = [
@@ -37,12 +36,14 @@ const mapping = [
 export default function GuideScreen() {
   const theme = useTheme();
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: theme.background }}>
+    <SafeAreaView
+      edges={['left', 'right', 'bottom']}
+      style={{ flex: 1, backgroundColor: theme.background }}>
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{
           padding: 24,
-          paddingBottom: BottomTabInset + 40,
+          paddingBottom: 40,
           gap: 24,
           maxWidth: 800,
           width: '100%',
