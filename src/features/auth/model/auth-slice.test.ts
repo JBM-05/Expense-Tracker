@@ -8,6 +8,7 @@ const user = {
   email: "sara@example.edu",
   currency: "LYD",
   timeZone: "Africa/Tripoli",
+  notifications: { budgetAlerts: true, dailyReminder: false, reminderTime: "20:00" },
 };
 
 const reduce = authSlice.reducer;

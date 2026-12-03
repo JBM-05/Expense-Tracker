@@ -15,6 +15,7 @@ const DEV_PREVIEW_USER = {
   email: "preview@example.com",
   currency: "LYD",
   timeZone: "Africa/Tripoli",
+  notifications: { budgetAlerts: true, dailyReminder: false, reminderTime: "20:00" },
 };
 
 export function WelcomeScreen() {

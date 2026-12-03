@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { CategorySchema } from "./categories";
-import { AmountMinorSchema, IsoDateTimeSchema } from "./common";
+import { AmountMinorSchema, IsoDateTimeSchema, MonthSchema } from "./common";
 
 export const NOTE_MAX_LENGTH = 140;
 
@@ -37,3 +37,17 @@ export type UpdateExpenseInput = z.infer<typeof UpdateExpenseInputSchema>;
 
 export const ExpenseListSchema = z.object({ items: z.array(ExpenseSchema) });
 export type ExpenseList = z.infer<typeof ExpenseListSchema>;
+
+export const EXPENSE_SORTS = ["newest", "oldest", "amount"] as const;
+export const ExpenseSortSchema = z.enum(EXPENSE_SORTS);
+export type ExpenseSort = z.infer<typeof ExpenseSortSchema>;
+
+/** GET /expenses query. `category` may repeat; `q` matches the note, category name or amount. */
+export const ExpenseListQuerySchema = z.object({
+  month: MonthSchema,
+  category: z.array(CategorySchema).optional(),
+  q: z.string().trim().max(NOTE_MAX_LENGTH).optional(),
+  sort: ExpenseSortSchema.optional(),
+  limit: z.number().int().min(1).max(500).optional(),
+});
+export type ExpenseListQuery = z.infer<typeof ExpenseListQuerySchema>;
