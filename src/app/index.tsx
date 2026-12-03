@@ -4,6 +4,7 @@ import { FlatList, Platform, Share, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LabButton } from '@/components/lab-button';
 import { ThemedText } from '@/components/themed-text';
+import { BottomTabInset } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { describeEvent, formatLog } from '@/lifecycle/model';
 import { useLifecycle } from '@/lifecycle/provider';
@@ -38,9 +39,7 @@ export default function HomeScreen() {
   }
 
   return (
-    <SafeAreaView
-      edges={['left', 'right', 'bottom']}
-      style={[styles.screen, { backgroundColor: theme.background }]}>
+    <SafeAreaView style={[styles.screen, { backgroundColor: theme.background }]}>
       <FlatList
         data={[...lab.events].reverse()}
         keyExtractor={(event) => `${event.sessionId}:${event.sequence}`}
@@ -132,7 +131,7 @@ const styles = StyleSheet.create({
     maxWidth: 800,
     alignSelf: 'center',
     padding: 24,
-    paddingBottom: 40,
+    paddingBottom: BottomTabInset + 40,
   },
   header: { gap: 12, marginBottom: 16 },
   card: { padding: 16, gap: 12, borderRadius: 16 },
