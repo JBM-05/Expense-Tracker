@@ -25,22 +25,39 @@ import { sessionExpired } from "../auth/session-events";
 /** Public by design: EXPO_PUBLIC_* values are compiled into the app. Never put secrets here. */
 export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "";
 
-if (__DEV__ && !API_URL) {
-  console.warn("EXPO_PUBLIC_API_URL is not set, so API requests will fail. See README.md › Configure.");
+/**
+ * Development builds can answer every request from the in-memory mock API
+ * (lib/api/mock) until the Express API exists. Release builds never use it:
+ * the `__DEV__` check lets the minifier drop the mock from the bundle.
+ */
+export const USE_MOCK_API = __DEV__ && process.env.EXPO_PUBLIC_API_MOCK === "1";
+
+if (__DEV__ && !API_URL && !USE_MOCK_API) {
+  console.warn("Neither EXPO_PUBLIC_API_URL nor EXPO_PUBLIC_API_MOCK=1 is set, so API requests will fail. See README.md › Configure.");
 }
 
 const REQUEST_TIMEOUT_MS = 15_000;
 
-const rawBaseQuery = fetchBaseQuery({
-  baseUrl: API_URL,
-  timeout: REQUEST_TIMEOUT_MS,
-  prepareHeaders: (headers) => {
-    const token = getAccessToken();
-    if (token) headers.set("Authorization", `Bearer ${token}`);
-    headers.set("Accept", "application/json");
-    return headers;
-  },
-});
+type RawBaseQuery = BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError>;
+
+function createRawBaseQuery(): RawBaseQuery {
+  if (USE_MOCK_API) {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- loaded lazily so release builds drop it
+    return (require("./mock/base-query") as typeof import("./mock/base-query")).mockBaseQuery;
+  }
+  return fetchBaseQuery({
+    baseUrl: API_URL,
+    timeout: REQUEST_TIMEOUT_MS,
+    prepareHeaders: (headers) => {
+      const token = getAccessToken();
+      if (token) headers.set("Authorization", `Bearer ${token}`);
+      headers.set("Accept", "application/json");
+      return headers;
+    },
+  });
+}
+
+const rawBaseQuery = createRawBaseQuery();
 
 const refreshMutex = new Mutex();
 

@@ -35,7 +35,7 @@ This repository holds the mobile app. The app's architecture and foundations are
 | Offline sync, receipt photo, biometric lock, notifications | Planned |
 | Express + MongoDB API | Planned (separate package from Sprint 2) |
 
-Until the API exists, development builds show a **Preview app (dev only)** button on the welcome screen that opens the signed-in screens. Release builds don't show it.
+Until the API exists, development builds can run against a **mock API** that answers the same REST contract from fake data (see [Configure](#2-configure)). Release builds never include it.
 
 ## Tech stack
 
@@ -67,6 +67,7 @@ Until the API exists, development builds show a **Preview app (dev only)** butto
 | `expo-localization` | Reads the device's time zone and locale. |
 | `temporal-polyfill` | Calculates month boundaries and days left in the user's time zone. |
 | `expo-symbols` | SF Symbols on iOS and Material Symbols on Android. |
+| `expo-crypto` | Generates the `clientId` (UUID) for each new expense, so offline replays can't create duplicates. |
 | `expo-splash-screen`, `expo-status-bar`, `expo-system-ui` | Splash screen, status bar and system colours. |
 | `@expo/ui` | Native controls (pickers, switches, menus) for later screens. |
 | `expo-constants`, `expo-linking`, `expo-font`, `expo-image`, `expo-device`, `expo-web-browser`, `expo-glass-effect` | Included by the Expo template. |
@@ -106,7 +107,15 @@ EXPO_PUBLIC_API_URL=http://10.0.2.2:3000
 
 `10.0.2.2` is how the Android emulator reaches your computer's `localhost`. On the iOS Simulator use `http://localhost:3000`; on a physical phone use your computer's local network address.
 
-Without this value the app still runs, but sign-in shows a connection error. Use the **Preview app (dev only)** button to see the signed-in screens.
+Until the Express API exists, use the mock API instead. Put this in `.env.local` and restart `npm start`:
+
+```
+EXPO_PUBLIC_API_MOCK=1
+```
+
+The mock (`src/lib/api/mock`) answers every endpoint from in-memory fake data taken from the Figma screens, with about 300 ms of delay. It replaces only the network call, so session refresh, response checks and error handling run as they will with the real API. Data resets when the app reloads. The test account for the mock is written at the top of `src/lib/api/mock/seed.ts`; any other password shows the log-in error state. It is a fake account for the mock only.
+
+Without either value the app still runs, but sign-in shows a connection error.
 
 ### 3. Run
 
