@@ -1,53 +1,176 @@
 # PocketWise mobile
 
-PocketWise is a student expense tracker for iOS and Android. It is built with [Expo SDK 57](https://docs.expo.dev/versions/v57.0.0/), Expo Router, Redux Toolkit + RTK Query, and an expo-sqlite offline outbox.
+PocketWise is an expense tracker for university students, for iOS and Android. A student can log a purchase in under ten seconds, set a monthly budget, and always see how much they have left to spend.
 
 - Architecture, decisions and sources: [docs/architecture.md](docs/architecture.md)
 - Product proposal: [docs/proposal/](docs/proposal/)
 
-## Install
+## Why PocketWise
+
+Students often manage money on their own for the first time, on small and irregular budgets. Most of it goes on small unplanned purchases such as coffee, transport, printing and snacks. Banking and budgeting apps are built for salaried adults: logging a purchase takes too long, and showing overspending in red makes people give up.
+
+PocketWise fixes that with:
+
+- **Fast logging:** amount, category and an optional note, in under ten seconds.
+- **"Left to spend" framing:** the Home screen shows what is left this month, not what was overspent.
+- **Offline logging:** expenses are saved on the phone and sync when the connection returns.
+- **Phone features:** an optional receipt photo, Face ID or fingerprint unlock, a gentle reminder at 80% of the budget, and a daily logging reminder.
+- **Privacy:** no bank connection and no ads.
+
+The app has four tabs (Home, Expenses, Reports, Profile) and an Add Expense screen. A Node.js + Express REST API stores the data in MongoDB, so it is backed up and stays in sync across devices.
+
+## Current status
+
+This repository holds the mobile app. The app's architecture and foundations are in place; the product features are built sprint by sprint (see [docs/architecture.md § 8](docs/architecture.md#8-planned-work-by-sprint)).
+
+| Area | Status |
+| --- | --- |
+| Navigation: signed-out screens, four tabs, Add Expense modal | Done |
+| Sign-in form, session restore and token storage | Done (needs the API) |
+| API client: timeouts, session refresh, response checks | Done |
+| Local SQLite database (offline queue and cache tables) | Done |
+| Money and month/time-zone helpers, with tests | Done |
+| Light and dark theme, accessible UI components | Done |
+| Sign-up, expenses list, budgets, reports | Planned |
+| Offline sync, receipt photo, biometric lock, notifications | Planned |
+| Express + MongoDB API | Planned (separate package from Sprint 2) |
+
+Until the API exists, development builds show a **Preview app (dev only)** button on the welcome screen that opens the signed-in screens. Release builds don't show it.
+
+## Tech stack
+
+- **Expo SDK 57** with React Native 0.86, React 19.2 and TypeScript (strict mode). The New Architecture and the React Compiler are on.
+- **Expo Router** for file-based navigation, with typed routes.
+- **Redux Toolkit + RTK Query** for app state and server data.
+- **expo-sqlite** for the offline queue and cached data.
+- **react-hook-form + zod** for forms and for checking data from the server.
+- **expo-secure-store** for the sign-in refresh token (Keychain on iOS, Keystore on Android).
+- **Backend (planned):** Node.js + Express + MongoDB.
+
+## Packages
+
+### App packages
+
+| Package | What it is used for |
+| --- | --- |
+| `expo`, `react`, `react-native` | The app platform. |
+| `expo-router` | File-based navigation: each file in `src/app` is a screen. |
+| `react-native-screens`, `react-native-safe-area-context`, `react-native-gesture-handler` | Native screens, safe areas (notch, home indicator) and gestures for the navigator. |
+| `react-native-reanimated`, `react-native-worklets` | Animations. |
+| `@reduxjs/toolkit`, `react-redux` | The Redux store, and RTK Query for API calls and caching. |
+| `async-mutex` | Makes sure only one session refresh runs when several requests get a 401 at once. |
+| `zod` | Schemas for API data (`src/contracts`); server responses are checked against them. |
+| `react-hook-form`, `@hookform/resolvers` | Forms, validated with the zod schemas. |
+| `expo-secure-store` | Stores the refresh token in the Keychain or Keystore. |
+| `expo-sqlite` | The local database (offline queue and cache) and a small key-value store. |
+| `expo-network` | Tells the app when the device goes online or offline. |
+| `expo-localization` | Reads the device's time zone and locale. |
+| `temporal-polyfill` | Calculates month boundaries and days left in the user's time zone. |
+| `expo-symbols` | SF Symbols on iOS and Material Symbols on Android. |
+| `expo-splash-screen`, `expo-status-bar`, `expo-system-ui` | Splash screen, status bar and system colours. |
+| `@expo/ui` | Native controls (pickers, switches, menus) for later screens. |
+| `expo-constants`, `expo-linking`, `expo-font`, `expo-image`, `expo-device`, `expo-web-browser`, `expo-glass-effect` | Included by the Expo template. |
+| `@react-native-async-storage/async-storage`, `react-dom`, `react-native-web` | Included by the Expo template. Not used for tokens or other sensitive data. |
+
+### Development packages
+
+| Package | What it is used for |
+| --- | --- |
+| `typescript` | Type checking. |
+| `eslint`, `eslint-config-expo` | Linting. |
+| `eslint-plugin-boundaries`, `eslint-import-resolver-typescript` | Enforce which folders may import which (see [Project structure](#project-structure)). |
+| `jest`, `jest-expo`, `@types/jest` | Unit tests. |
+| `@testing-library/react-native`, `test-renderer` | Component tests. |
+
+## Getting started
+
+### Requirements
+
+- [Node.js](https://nodejs.org/) (current LTS) and npm.
+- For Android: [Android Studio](https://developer.android.com/studio) with an emulator (Android 16 / API 36 works).
+- For iOS: a Mac with Xcode 26 and the iOS Simulator. iOS can't be run from Windows.
+
+### 1. Install
 
 ```powershell
 npm ci
 ```
 
-## Configure
+### 2. Configure
 
-The app reads the API base URL from `EXPO_PUBLIC_API_URL`. Values with the `EXPO_PUBLIC_` prefix are compiled into the app and are public, so never put secrets in them. For local development, create `.env.local`, which git ignores:
+The app reads the API address from `EXPO_PUBLIC_API_URL`. Values that start with `EXPO_PUBLIC_` are compiled into the app and anyone can read them, so never put secrets in them. For local development, create a `.env.local` file in the project root (git ignores it):
 
 ```
 EXPO_PUBLIC_API_URL=http://10.0.2.2:3000
 ```
 
-`10.0.2.2` is how the Android emulator reaches your computer's `localhost`.
+`10.0.2.2` is how the Android emulator reaches your computer's `localhost`. On the iOS Simulator use `http://localhost:3000`; on a physical phone use your computer's local network address.
 
-## Run
+Without this value the app still runs, but sign-in shows a connection error. Use the **Preview app (dev only)** button to see the signed-in screens.
+
+### 3. Run
+
+Start the development server:
 
 ```powershell
 npm start
 ```
 
-Then press `a` for Android or `i` for iOS (iOS needs macOS), or scan the QR code with Expo Go for SDK 57. Shortcuts: `npm run android`, `npm run ios`.
+Then, in the terminal:
 
-Until the API exists, the welcome screen in development builds has a **Preview app (dev only)** button that opens the signed-in screens. Release builds don't show it.
+- Press `a` to open the app on the Android emulator. Expo installs the matching Expo Go app on the emulator for you.
+- Press `i` to open it on the iOS Simulator (macOS only).
 
-From Sprint 4, biometrics, notifications on device and SQLCipher need a [development build](https://docs.expo.dev/develop/development-builds/introduction/) instead of Expo Go.
+You can also start straight on a platform with `npm run android` or `npm run ios`.
 
-## Project layout
+**On a physical phone:** the Expo Go app in the App Store and Google Play only supports the newest Expo SDK, so it may not open this SDK 57 project. Use a [development build](https://docs.expo.dev/develop/development-builds/introduction/) instead. From Sprint 4, biometrics, notifications and the encrypted database need a development build on every device anyway.
+
+### Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm start` | Starts the Expo development server. |
+| `npm run android` | Starts the server and opens Android. |
+| `npm run ios` | Starts the server and opens iOS (macOS only). |
+| `npm run web` | Starts the web version (not a target for this app). |
+| `npm run lint` | Runs ESLint, including the folder import rules. |
+| `npm run typecheck` | Runs the TypeScript compiler without building. |
+| `npm test` | Runs the Jest tests. |
+
+## Project structure
 
 ```
-src/app          routes only (Expo Router)
-src/features     auth, dashboard, expenses, reports, settings: screens, api.ts, model/
-src/components   shared accessible UI primitives
-src/store        Redux store, typed hooks, listeners, app lifecycle
-src/lib          API client, session/token storage, SQLite, money, date
-src/theme        design tokens from Figma
-src/contracts    zod schemas shared with the API
+src/
+  app/            routes only (Expo Router): each file is a screen
+    (auth)/       signed-out screens: welcome, sign in, sign up, forgot password
+    (app)/        signed-in screens
+      (tabs)/     Home, Expenses, Reports, Profile
+      expense/    Add Expense (modal) and expense details
+  features/       one folder per feature: auth, dashboard, expenses, reports, settings
+                  each has screens/, components/, api.ts (server calls) and model/ (state)
+  components/ui/  shared accessible UI: Text, Button, Screen, TextField, Banner, Icon…
+  store/          Redux store, typed hooks, listeners, app lifecycle (foreground, network)
+  lib/            API client, token storage, SQLite database, money and date helpers
+  theme/          colours, spacing and text sizes from Figma, for light and dark mode
+  contracts/      zod schemas for API data, to be shared with the Express API
+docs/
+  architecture.md decisions, rules and sources
+  proposal/       the capstone proposal
 ```
 
-ESLint enforces the import rules between these folders. See [docs/architecture.md](docs/architecture.md#2-folder-structure-and-dependency-rules).
+Imports may only go "down" this list: routes use features, features use shared components, the store and `lib`, and `lib` uses only `contracts`. A feature may use another feature's `api.ts` and `model/`, but never its screens or components. ESLint fails the build if a file breaks these rules. [docs/architecture.md § 2](docs/architecture.md#2-folder-structure-and-dependency-rules) explains each folder in detail.
 
-## Checks
+## How the main parts work
+
+- **Signing in:** the API returns a short-lived access token and a refresh token. The access token is kept only in memory; the refresh token goes in secure storage. When a request gets a 401, the app refreshes the session once and retries the request. If the refresh fails, it signs the user out.
+- **Navigation guard:** signed-out users can only reach the `(auth)` screens and signed-in users only the `(app)` screens. This only controls navigation; the API still checks every request.
+- **Money:** amounts are stored as whole numbers in the currency's smallest unit (for example, dirhams for Libyan dinars), so there are no rounding errors.
+- **Months:** a month starts and ends at midnight in the user's own time zone, not in UTC.
+- **Offline:** writes made offline go into a queue in SQLite and are sent in order when the device is back online (the sync itself comes in Sprint 4).
+
+## Quality checks
+
+Run these before every commit:
 
 ```powershell
 npm run lint
@@ -60,3 +183,14 @@ npm run typecheck
 ```powershell
 npm test
 ```
+
+Before a release, also check on both platforms: VoiceOver and TalkBack, the largest text size, dark mode, refusing each permission, offline mode, and system back on Android. See [docs/architecture.md § 7](docs/architecture.md#7-quality).
+
+## Security and privacy
+
+- No secrets in the app, in `EXPO_PUBLIC_*` values, in logs or in AsyncStorage.
+- Tokens are stored only in memory or in the Keychain/Keystore. After an iOS reinstall, old Keychain tokens are cleared.
+- Android backup is turned off for app data.
+- Permissions are requested only when a feature needs them, and the app keeps working if the user says no.
+
+The full checklist, mapped to the OWASP mobile security standard (MASVS), is in [docs/architecture.md § 6](docs/architecture.md#6-security-and-privacy-owasp-masvs-v2-l1-equivalent).
