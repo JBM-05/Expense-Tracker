@@ -25,8 +25,8 @@ src/
   app/                       routes only: each file renders one feature screen
     _layout.tsx              providers + Stack.Protected auth gate
     (auth)/                  welcome, sign-in, sign-up, forgot-password, check-email
-    (app)/_layout.tsx        stack: onboarding/*, tabs, expense/new + expense/edit/[id] (modals), expense-filter (form sheet)
-    (app)/(tabs)/            index (Home), expenses/ (own stack: list + [id] detail), reports, profile
+    (app)/_layout.tsx        stack: onboarding/*, tabs, expense/new + expense/edit/[id] (modals), expense-filter + budget (form sheets)
+    (app)/(tabs)/            index (Home), expenses/ (list + [id]), reports/ (summary + [category]), profile
   features/<name>/
     screens/                 screen bodies rendered by routes
     components/              UI used only by this feature
@@ -144,7 +144,7 @@ RTK Query has no offline mutation queue, and mutation state is lost when the pro
   - `Icon` keeps a fixed size. On Android, expo-symbols draws the icon as a font glyph, which would otherwise grow with the system font size and be clipped, so `Icon` divides by the font scale.
   - Tab labels (`TabLabel`) scale up to 1.3× only. The tab bar has a fixed height and the label would otherwise cover the icon. iOS caps its own tab bar labels in the same way, and each tab keeps a plain accessibility label ("Home", "Expenses" and so on).
 - **Lists (Sprint 3):** FlashList v2 for the grouped expense list. It takes one flat array of headers and rows, with `getItemType` and `stickyHeaderIndices`.
-- **Charts (Sprint 3):** Victory Native, built on Skia, with a pie chart using `innerRadius` for the donut. Wrap each chart in an `accessible` view whose `accessibilityLabel` summarises the data, and add a text legend and a list alternative.
+- **Charts (Sprint 3):** the only charts are one donut (D1) and four weekly bars (D2), so the donut is drawn with `react-native-svg` arcs and the bars are plain views. Victory Native was the first choice, but it requires Skia, whose prebuilt binaries add several hundred MB to installs for one chart. Revisit if richer charts arrive. Charts are decorative: a text legend (each row a button to the drill-down) or per-bar labels carry every value for screen readers.
 
 ## 6. Security and privacy (OWASP MASVS v2, L1-equivalent)
 
@@ -173,7 +173,7 @@ RTK Query has no offline mutation queue, and mutation state is lost when the pro
 | Sprint | Work |
 | --- | --- |
 | 2 | Monorepo with pnpm workspaces (no Turborepo yet): `apps/mobile` (this app), `apps/api`, `packages/contracts`. One React version across the repo (check with `pnpm why react`). No manual Metro `watchFolders`. |
-| 3 | Real auth forms, Add Expense, the grouped list (FlashList v2), filter sheet, reports with Victory Native, budget sheet. |
+| 3 | Real auth forms, Add Expense, the grouped list (FlashList v2), filter sheet, reports (SVG donut, weekly bars), budget sheet. |
 | 4 | Outbox replay and the snapshot cache, receipt photo (`expo-image-picker`, `microphonePermission: false`, `getPendingResultAsync`), biometric lock, local notifications (create the Android channel before asking permission, use a DAILY trigger for the reminder), dev builds. |
 | 5 | Sentry, Maestro on EAS Workflows, `eas.json` with development, preview and production environments, the accessibility pass. |
 | 6 | Store metadata, privacy labels, Data safety form, account deletion web link, iOS privacy manifest entries. Decide whether to upgrade to SDK 58. |
@@ -237,6 +237,6 @@ Libraries and patterns
 - eslint-plugin-boundaries: https://www.npmjs.com/package/eslint-plugin-boundaries
 - RNTL v14 migration: https://oss.callstack.com/react-native-testing-library/14.x/docs/start/migration-v14
 - FlashList v2: https://shopify.github.io/flash-list/docs/v2-migration
-- Victory Native: https://github.com/FormidableLabs/victory-native-xl
+- react-native-svg: https://github.com/software-mansion/react-native-svg
 - Sentry for Expo: https://docs.sentry.io/platforms/react-native/guides/expo/
 - Offline-first SQLite sync in Expo (write-up): https://dev.to/sathish_daggula/how-to-build-offline-first-sqlite-sync-in-expo-1lli
