@@ -1,10 +1,11 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
 import type { Category } from "@/contracts/categories";
+import type { ExpenseSort } from "@/contracts/expense";
 
 import { connectivityChanged } from "./lifecycle-actions";
 
-export type ExpenseSort = "newest" | "oldest" | "amount";
+export type { ExpenseSort };
 
 export type UiState = {
   /** "YYYY-MM", or null for the current month in the user's time zone. */

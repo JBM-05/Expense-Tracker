@@ -25,40 +25,72 @@ import { sessionExpired } from "../auth/session-events";
 /** Public by design: EXPO_PUBLIC_* values are compiled into the app. Never put secrets here. */
 export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "";
 
-if (__DEV__ && !API_URL) {
-  console.warn("EXPO_PUBLIC_API_URL is not set, so API requests will fail. See README.md › Configure.");
+/**
+ * Development builds can answer every request from the in-memory mock API
+ * (lib/api/mock) until the Express API exists. Release builds never use it:
+ * the `__DEV__` check lets the minifier drop the mock from the bundle.
+ */
+export const USE_MOCK_API = __DEV__ && process.env.EXPO_PUBLIC_API_MOCK === "1";
+
+if (__DEV__ && !API_URL && !USE_MOCK_API) {
+  console.warn("Neither EXPO_PUBLIC_API_URL nor EXPO_PUBLIC_API_MOCK=1 is set, so API requests will fail. See README.md › Configure.");
 }
 
 const REQUEST_TIMEOUT_MS = 15_000;
 
-const rawBaseQuery = fetchBaseQuery({
-  baseUrl: API_URL,
-  timeout: REQUEST_TIMEOUT_MS,
-  prepareHeaders: (headers) => {
-    const token = getAccessToken();
-    if (token) headers.set("Authorization", `Bearer ${token}`);
-    headers.set("Accept", "application/json");
-    return headers;
-  },
-});
+type RawBaseQuery = BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError>;
+
+function createRawBaseQuery(): RawBaseQuery {
+  if (USE_MOCK_API) {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- loaded lazily so release builds drop it
+    return (require("./mock/base-query") as typeof import("./mock/base-query")).mockBaseQuery;
+  }
+  return fetchBaseQuery({
+    baseUrl: API_URL,
+    timeout: REQUEST_TIMEOUT_MS,
+    prepareHeaders: (headers) => {
+      const token = getAccessToken();
+      if (token) headers.set("Authorization", `Bearer ${token}`);
+      headers.set("Accept", "application/json");
+      return headers;
+    },
+  });
+}
+
+const rawBaseQuery = createRawBaseQuery();
 
 const refreshMutex = new Mutex();
 
-/** Exchanges the refresh token for a new pair. Returns false when the session is over. */
-async function refreshSession(api: Parameters<BaseQueryFn>[1], extraOptions: object): Promise<boolean> {
+type RefreshOutcome =
+  | { refreshed: true }
+  /** `sessionOver`: the server rejected the refresh token. Otherwise the refresh could not be done right now. */
+  | { refreshed: false; sessionOver: boolean; error?: FetchBaseQueryError };
+
+/**
+ * Exchanges the refresh token for a new pair. Only the server rejecting the
+ * refresh token (401/403) ends the session: offline, a timeout or a server
+ * error keeps the tokens, so the user stays signed in and the next request tries again.
+ */
+async function refreshSession(api: Parameters<BaseQueryFn>[1], extraOptions: object): Promise<RefreshOutcome> {
   const refreshToken = await getRefreshToken();
-  if (!refreshToken) return false;
+  if (!refreshToken) return { refreshed: false, sessionOver: true };
 
   const result = await rawBaseQuery(
     { url: "/auth/refresh", method: "POST", body: { refreshToken } },
     api,
     extraOptions,
   );
+  if (result.error) {
+    const { status } = result.error;
+    return { refreshed: false, sessionOver: status === 401 || status === 403, error: result.error };
+  }
   const parsed = TokenPairSchema.safeParse(result.data);
-  if (!parsed.success) return false;
+  if (!parsed.success) {
+    return { refreshed: false, sessionOver: false, error: { status: "CUSTOM_ERROR", error: "Unexpected response from the server (TokenPair)" } };
+  }
 
   await saveTokens(parsed.data);
-  return true;
+  return { refreshed: true };
 }
 
 export const baseQueryWithReauth: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> = async (
@@ -80,11 +112,15 @@ export const baseQueryWithReauth: BaseQueryFn<string | FetchArgs, unknown, Fetch
 
   const release = await refreshMutex.acquire();
   try {
-    if (await refreshSession(api, extraOptions)) {
+    const outcome = await refreshSession(api, extraOptions);
+    if (outcome.refreshed) {
       result = await rawBaseQuery(args, api, extraOptions);
-    } else {
+    } else if (outcome.sessionOver) {
       await clearTokens();
       api.dispatch(sessionExpired());
+    } else if (outcome.error) {
+      // Report why the refresh failed (e.g. offline) instead of the 401, so screens show the network state.
+      result = { error: outcome.error };
     }
   } finally {
     release();

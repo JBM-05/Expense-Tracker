@@ -1,4 +1,4 @@
-import { addMonths, daysLeftInMonth, monthKeyOf, monthRange } from "./date";
+import { addMonths, dayGroupOf, daysLeftInMonth, formatDayAndTime, formatRelativeDay, formatTime, greeting, monthKeyOf, monthName, monthRange, weekOfMonth } from "./date";
 
 const TRIPOLI = "Africa/Tripoli"; // UTC+2, no DST
 const NEW_YORK = "America/New_York"; // has DST
@@ -52,5 +52,56 @@ describe("daysLeftInMonth", () => {
   it("uses the local date, not the UTC date", () => {
     // Still Feb 28 in UTC, already Mar 1 in Tripoli.
     expect(daysLeftInMonth("2026-02-28T23:00:00Z", TRIPOLI)).toBe(31);
+  });
+});
+
+// Tuesday 2026-11-18 13:20 in Tripoli.
+const NOW = "2026-11-18T11:20:00Z";
+
+describe("display formatting", () => {
+  it("names the month", () => {
+    expect(monthName("2026-11")).toBe("November");
+  });
+
+  it("formats the local time on a 12-hour clock", () => {
+    expect(formatTime(NOW, TRIPOLI)).toBe("1:20 PM");
+    expect(formatTime("2026-11-17T22:05:00Z", TRIPOLI)).toBe("12:05 AM");
+  });
+
+  it("labels days relative to now", () => {
+    expect(formatRelativeDay(NOW, NOW, TRIPOLI)).toBe("Today");
+    expect(formatRelativeDay("2026-11-17T09:00:00Z", NOW, TRIPOLI)).toBe("Yesterday");
+    expect(formatRelativeDay("2026-11-08T12:00:00Z", NOW, TRIPOLI)).toBe("Sun, 8 Nov");
+    expect(formatDayAndTime(NOW, NOW, TRIPOLI)).toBe("Today, 1:20 PM");
+  });
+
+  it("uses the local day for Yesterday", () => {
+    // 22:30 UTC on the 17th is already the 18th in Tripoli.
+    expect(formatRelativeDay("2026-11-17T22:30:00Z", NOW, TRIPOLI)).toBe("Today");
+  });
+});
+
+describe("dayGroupOf", () => {
+  it("groups today, yesterday, this week and older days", () => {
+    expect(dayGroupOf(NOW, NOW, TRIPOLI).label).toBe("Today");
+    expect(dayGroupOf("2026-11-17T09:00:00Z", NOW, TRIPOLI).label).toBe("Yesterday");
+    expect(dayGroupOf("2026-11-14T09:00:00Z", NOW, TRIPOLI)).toEqual({ key: "week", label: "Earlier this week" });
+    expect(dayGroupOf("2026-11-07T09:00:00Z", NOW, TRIPOLI)).toEqual({ key: "2026-11-07", label: "Sat, 7 Nov" });
+  });
+});
+
+describe("weekOfMonth", () => {
+  it("puts days 22 to the end in week 4", () => {
+    expect(weekOfMonth("2026-11-01T10:00:00Z", TRIPOLI)).toBe(1);
+    expect(weekOfMonth("2026-11-08T10:00:00Z", TRIPOLI)).toBe(2);
+    expect(weekOfMonth("2026-11-30T10:00:00Z", TRIPOLI)).toBe(4);
+  });
+});
+
+describe("greeting", () => {
+  it("follows the local hour", () => {
+    expect(greeting("2026-11-18T07:00:00Z", TRIPOLI)).toBe("Good morning");
+    expect(greeting(NOW, TRIPOLI)).toBe("Good afternoon");
+    expect(greeting("2026-11-18T17:00:00Z", TRIPOLI)).toBe("Good evening");
   });
 });

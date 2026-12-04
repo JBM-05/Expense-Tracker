@@ -1,6 +1,7 @@
 import { configureStore } from "@reduxjs/toolkit";
 
 import { authSlice } from "@/features/auth/model/auth-slice";
+import { settingsSlice } from "@/features/settings/model/settings-slice";
 import { api } from "@/lib/api/base-api";
 
 import { listenerMiddleware } from "./listeners";
@@ -13,6 +14,7 @@ export function makeStore() {
       [api.reducerPath]: api.reducer,
       [authSlice.reducerPath]: authSlice.reducer,
       [uiSlice.reducerPath]: uiSlice.reducer,
+      [settingsSlice.reducerPath]: settingsSlice.reducer,
     },
     middleware: (getDefaultMiddleware) =>
       getDefaultMiddleware().prepend(listenerMiddleware.middleware).concat(api.middleware),
