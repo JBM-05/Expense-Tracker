@@ -1,22 +1,33 @@
-import { ActivityIndicator, Platform, Pressable, StyleSheet, type PressableProps } from "react-native";
+import { ActivityIndicator, Platform, Pressable, StyleSheet, View, type PressableProps, type StyleProp, type ViewStyle } from "react-native";
 
 import { useTheme } from "@/theme/use-theme";
 
+import { Icon } from "./icon";
+import type { IconName } from "./icons";
 import { Text } from "./text";
 
 export type ButtonProps = Omit<PressableProps, "children" | "style"> & {
   title: string;
-  variant?: "primary" | "secondary" | "destructive";
+  /**
+   * Figma Button: primary = the one main action per screen, secondary = an
+   * alternative, ghost = low-emphasis text action. Destructive is for delete only.
+   */
+  variant?: "primary" | "secondary" | "ghost" | "destructive";
+  icon?: IconName;
   loading?: boolean;
+  style?: StyleProp<ViewStyle>;
 };
 
-export function Button({ title, variant = "primary", loading = false, disabled, ...rest }: ButtonProps) {
+const BUTTON_HEIGHT = 52;
+
+export function Button({ title, variant = "primary", icon, loading = false, disabled, style, ...rest }: ButtonProps) {
   const { colors, radius, spacing, minTouchTarget } = useTheme();
   const isDisabled = disabled || loading;
 
-  const background = variant === "primary" ? colors.primary : "transparent";
-  const foreground = variant === "primary" ? colors.onPrimary : variant === "destructive" ? colors.danger : colors.primary;
-  const borderColor = variant === "primary" ? colors.primary : variant === "destructive" ? colors.danger : colors.border;
+  const background = variant === "primary" ? colors.primary : variant === "ghost" ? "transparent" : colors.surface;
+  const foreground = variant === "primary" ? colors.onPrimary : variant === "destructive" ? colors.danger : colors.primaryText;
+  const borderColor =
+    variant === "primary" ? colors.primary : variant === "destructive" ? colors.danger : variant === "secondary" ? colors.borderStrong : "transparent";
 
   return (
     <Pressable
@@ -28,22 +39,27 @@ export function Button({ title, variant = "primary", loading = false, disabled, 
       style={({ pressed }) => [
         styles.base,
         {
-          minHeight: minTouchTarget,
+          minHeight: Math.max(BUTTON_HEIGHT, minTouchTarget),
           backgroundColor: background,
           borderColor,
           borderRadius: radius.md,
-          paddingHorizontal: spacing.lg,
+          paddingHorizontal: spacing.xl,
+          gap: spacing.sm,
           opacity: isDisabled ? 0.5 : pressed && Platform.OS === "ios" ? 0.7 : 1,
         },
+        style,
       ]}
       {...rest}
     >
       {loading ? (
         <ActivityIndicator color={foreground} />
       ) : (
-        <Text variant="headline" style={{ color: foreground }}>
-          {title}
-        </Text>
+        <View style={[styles.content, { gap: spacing.sm }]}>
+          {icon ? <Icon name={icon} color={foreground} size={20} /> : null}
+          <Text variant="headline" style={[styles.label, { color: foreground }]}>
+            {title}
+          </Text>
+        </View>
       )}
     </Pressable>
   );
@@ -53,7 +69,9 @@ const styles = StyleSheet.create({
   base: {
     alignItems: "center",
     justifyContent: "center",
-    borderWidth: StyleSheet.hairlineWidth * 2,
+    borderWidth: 1,
     overflow: "hidden",
   },
+  content: { flexDirection: "row", alignItems: "center" },
+  label: { textAlign: "center", flexShrink: 1 },
 });

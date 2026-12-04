@@ -25,7 +25,7 @@ export function HomeScreen() {
   return (
     <Screen>
       {offline ? (
-        <Banner title="You're offline" message="Anything you add now is saved on this phone and syncs later." />
+        <Banner tone="offline" title="You're offline" message="Anything you add now is saved on this phone and syncs later." />
       ) : null}
       <Text variant="title">{monthName}</Text>
       <Text color="textMuted">{`${daysLeftInMonth(now, timeZone)} days left this month`}</Text>

@@ -1,45 +1,54 @@
-import { SymbolView, type SymbolViewProps } from "expo-symbols";
+import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
+import type { ColorTokens } from "@/theme/tokens";
 import { useTheme } from "@/theme/use-theme";
 
+import { Icon } from "./icon";
+import type { IconName } from "./icons";
 import { Text } from "./text";
 
-type Tone = "info" | "warning" | "danger";
+export type BannerTone = "warning" | "danger" | "offline" | "success";
 
-const ICONS: Record<Tone, SymbolViewProps["name"]> = {
-  info: { ios: "wifi.slash", android: "wifi_off" },
-  warning: { ios: "exclamationmark.triangle", android: "warning" },
-  danger: { ios: "exclamationmark.octagon", android: "error" },
+const TONES: Record<BannerTone, { icon: IconName; title: keyof ColorTokens; surface: keyof ColorTokens }> = {
+  warning: { icon: "alertTriangle", title: "warning", surface: "warningSurface" },
+  danger: { icon: "alertCircle", title: "danger", surface: "dangerSurface" },
+  offline: { icon: "wifiOff", title: "textMuted", surface: "surfaceSubtle" },
+  success: { icon: "checkCircle", title: "primaryText", surface: "primarySubtle" },
 };
 
-type BannerProps = { tone?: Tone; title: string; message?: string };
+type BannerProps = { tone: BannerTone; title: string; message?: string; action?: ReactNode };
 
-/** Status message. Meaning is carried by the icon and text, never by color alone. */
-export function Banner({ tone = "info", title, message }: BannerProps) {
+/** Figma Banner. Meaning is carried by the icon and the title text, never by color alone. */
+export function Banner({ tone, title, message, action }: BannerProps) {
   const { colors, radius, spacing } = useTheme();
-  const accent = tone === "info" ? colors.textMuted : colors[tone];
+  const style = TONES[tone];
 
   return (
     <View
-      accessible
-      accessibilityRole={tone === "info" ? "summary" : "alert"}
-      style={[styles.row, { gap: spacing.md, padding: spacing.md, borderRadius: radius.md, borderColor: accent, backgroundColor: colors.surface }]}
+      accessible={!action}
+      accessibilityRole={tone === "offline" || tone === "success" ? "summary" : "alert"}
+      style={[
+        styles.row,
+        { gap: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, borderRadius: radius.md, backgroundColor: colors[style.surface] },
+      ]}
     >
-      <SymbolView name={ICONS[tone]} tintColor={accent} size={22} />
+      <View style={styles.icon}>
+        <Icon name={style.icon} color={colors[style.title]} size={20} />
+      </View>
       <View style={styles.text}>
-        <Text variant="headline">{title}</Text>
-        {message ? (
-          <Text variant="subhead" color="textMuted">
-            {message}
-          </Text>
-        ) : null}
+        <Text variant="bodyStrong" color={style.title}>
+          {title}
+        </Text>
+        {message ? <Text variant="footnote">{message}</Text> : null}
+        {action}
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "flex-start", borderWidth: 1 },
+  row: { flexDirection: "row", alignItems: "flex-start" },
+  icon: { paddingTop: 1 },
   text: { flex: 1, gap: 2 },
 });
