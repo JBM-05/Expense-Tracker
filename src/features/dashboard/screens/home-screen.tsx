@@ -102,7 +102,7 @@ export function HomeScreen() {
                   <ExpenseRow
                     {...row}
                     iconColor={categoryColors[expense.category]}
-                    onPress={() => router.push({ pathname: "/expense/[id]", params: { id: expense.id } })}
+                    onPress={() => router.push({ pathname: "/expenses/[id]", params: { id: expense.id } })}
                   />
                 </View>
               );

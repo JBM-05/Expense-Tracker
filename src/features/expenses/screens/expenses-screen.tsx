@@ -1,19 +1,219 @@
+import { FlashList } from "@shopify/flash-list";
 import { useRouter } from "expo-router";
+import { useState } from "react";
+import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Button } from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Screen } from "@/components/ui/screen";
+import { IconButton } from "@/components/ui/icon-button";
+import { SearchField } from "@/components/ui/search-field";
+import { Text } from "@/components/ui/text";
+import { selectCurrentUser } from "@/features/auth/model/auth-slice";
+import { describeRequestError } from "@/lib/api/errors";
+import { monthKeyOf, monthName } from "@/lib/date";
+import { deviceTimeZone } from "@/lib/locale";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { filtersChanged, monthSelected, selectExpenseFilters, selectSelectedMonth } from "@/store/ui-slice";
+import { useTheme } from "@/theme/use-theme";
 
-/** Flow C1. The grouped list (FlashList v2), search and filter sheet arrive in Sprint 3. */
+import { useGetExpensesQuery } from "../api";
+import { SwipeableExpenseRow } from "../components/swipeable-expense-row";
+import { useDebouncedValue } from "../hooks/use-debounced-value";
+import { useDeleteExpenseWithUndo } from "../hooks/use-delete-expense";
+import { CATEGORIES, CATEGORY_META } from "../model/categories";
+import { buildExpenseList, rangeLabel, type ExpenseListItem } from "../model/expense-list";
+
+/** Figma C1 Expenses list, with C3 (no results), C6 (empty) and the load-error state. */
 export function ExpensesScreen() {
   const router = useRouter();
-  return (
-    <Screen>
+  const dispatch = useAppDispatch();
+  const { categoryColors, colors, radius, spacing } = useTheme();
+  const user = useAppSelector(selectCurrentUser);
+  const filters = useAppSelector(selectExpenseFilters);
+  const selectedMonth = useAppSelector(selectSelectedMonth);
+  const deleteWithUndo = useDeleteExpenseWithUndo();
+  const [pulled, setPulled] = useState(false);
+
+  const timeZone = user?.timeZone ?? deviceTimeZone();
+  const currency = user?.currency ?? "LYD";
+  const now = new Date();
+  const currentMonth = monthKeyOf(now, timeZone);
+  const month = selectedMonth ?? currentMonth;
+  const search = useDebouncedValue(filters.search.trim());
+
+  const query = useGetExpensesQuery({
+    month,
+    category: filters.categories.length > 0 ? filters.categories : undefined,
+    q: search || undefined,
+    sort: filters.sort,
+  });
+  const { items, stickyHeaderIndices } = buildExpenseList(query.data?.items ?? [], { sort: filters.sort, now, timeZone, currency });
+
+  const activeFilters = (filters.categories.length > 0 ? 1 : 0) + (filters.sort !== "newest" ? 1 : 0) + (month !== currentMonth ? 1 : 0);
+  const filtered = search.length > 0 || filters.categories.length > 0;
+  // C6: a new month with nothing logged shows only the invitation to add the first expense.
+  const firstRun = query.data?.items.length === 0 && !filtered && month === currentMonth;
+
+  const toggleCategory = (category: (typeof CATEGORIES)[number]) =>
+    dispatch(
+      filtersChanged({
+        categories: filters.categories.includes(category) ? filters.categories.filter((item) => item !== category) : [...filters.categories, category],
+      }),
+    );
+
+  const renderItem = ({ item }: { item: ExpenseListItem }) => {
+    if (item.type === "header") {
+      return (
+        <View accessible accessibilityRole="header" accessibilityLabel={item.accessibilityLabel} style={[styles.sectionHeader, { backgroundColor: colors.background, paddingTop: spacing.md, paddingBottom: spacing.sm }]}>
+          <Text variant="label" color="textMuted" style={styles.uppercase}>
+            {`${item.label} · ${item.total}`}
+          </Text>
+        </View>
+      );
+    }
+    const { expense, row, first, last } = item;
+    return (
+      <View
+        style={[
+          styles.cardRow,
+          { backgroundColor: colors.surface, borderColor: colors.border },
+          first && { borderTopWidth: StyleSheet.hairlineWidth, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg },
+          last && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomLeftRadius: radius.lg, borderBottomRightRadius: radius.lg, marginBottom: spacing.sm },
+        ]}
+      >
+        {first ? null : <View style={[styles.divider, { backgroundColor: colors.border }]} />}
+        <SwipeableExpenseRow
+          {...row}
+          iconColor={categoryColors[expense.category]}
+          onPress={() => router.push({ pathname: "/expenses/[id]", params: { id: expense.id } })}
+          onDelete={() => deleteWithUndo(expense, monthKeyOf(expense.occurredAt, timeZone))}
+        />
+      </View>
+    );
+  };
+
+  const emptyState = () => {
+    if (query.isLoading) return <ActivityIndicator accessibilityLabel="Loading expenses" color={colors.primary} style={{ marginTop: spacing.xxl }} />;
+    if (query.error && !query.data) {
+      return (
+        <EmptyState
+          large
+          icon="wifiOff"
+          title="Couldn't load expenses"
+          message={describeRequestError(query.error)}
+          action={<Button title="Try again" variant="secondary" style={styles.center} onPress={() => query.refetch()} />}
+        />
+      );
+    }
+    if (search) {
+      return (
+        <EmptyState
+          large
+          icon="search"
+          title={`No results for “${search}”`}
+          message="Check the spelling, or search by category, note or amount (e.g. “Food” or “18.50”)."
+          action={<Button title="Clear search" variant="secondary" style={styles.center} onPress={() => dispatch(filtersChanged({ search: "" }))} />}
+        />
+      );
+    }
+    if (filters.categories.length > 0) {
+      return (
+        <EmptyState
+          large
+          icon="sliders"
+          title="No matching expenses"
+          message={`Nothing in ${filters.categories.map((category) => CATEGORY_META[category].label).join(", ")} for ${rangeLabel(month, currentMonth).toLowerCase()}.`}
+          action={<Button title="Clear filters" variant="secondary" style={styles.center} onPress={() => dispatch(filtersChanged({ categories: [] }))} />}
+        />
+      );
+    }
+    if (month !== currentMonth) {
+      return (
+        <EmptyState
+          large
+          icon="calendar"
+          title={`No expenses in ${monthName(month)}`}
+          message="Nothing was logged that month."
+          action={<Button title="Show this month" variant="secondary" style={styles.center} onPress={() => dispatch(monthSelected(null))} />}
+        />
+      );
+    }
+    return (
       <EmptyState
-        title="No expenses this month"
-        message="Expenses you log appear here, grouped by day."
-        action={<Button title="Add expense" onPress={() => router.push("/expense/new")} />}
+        large
+        icon="receipt"
+        title="No expenses yet"
+        message="Log your first one – it takes about 5 seconds. Your dashboard fills in as you go."
+        action={<Button title="Add first expense" icon="plus" onPress={() => router.push("/expense/new")} />}
       />
-    </Screen>
+    );
+  };
+
+  return (
+    <SafeAreaView edges={["top", "left", "right"]} style={[styles.fill, { backgroundColor: colors.background }]}>
+      <View style={{ gap: spacing.lg, paddingHorizontal: spacing.xl, paddingTop: spacing.sm }}>
+        <View style={styles.titleRow}>
+          <Text variant="title" accessibilityRole="header" style={styles.fill}>
+            Expenses
+          </Text>
+          <IconButton icon="plus" appearance="filled" accessibilityLabel="Add expense" onPress={() => router.push("/expense/new")} />
+        </View>
+        {firstRun ? null : (
+          <View style={[styles.titleRow, { gap: spacing.sm }]}>
+            <View style={styles.fill}>
+              <SearchField value={filters.search} onChangeText={(text) => dispatch(filtersChanged({ search: text }))} placeholder="Search expenses" />
+            </View>
+            <IconButton
+              icon="sliders"
+              accessibilityLabel={activeFilters > 0 ? `Filter and sort, ${activeFilters} active` : "Filter and sort"}
+              color={activeFilters > 0 ? colors.primaryText : colors.text}
+              onPress={() => router.push("/expense-filter")}
+            />
+          </View>
+        )}
+      </View>
+      {firstRun ? null : (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.chips}
+          contentContainerStyle={{ gap: spacing.sm, paddingHorizontal: spacing.xl, paddingVertical: spacing.md }}
+        >
+          <Chip role="button" label={rangeLabel(month, currentMonth)} selected onPress={() => router.push("/expense-filter")} />
+          {CATEGORIES.map((category) => (
+            <Chip key={category} label={CATEGORY_META[category].label} selected={filters.categories.includes(category)} onPress={() => toggleCategory(category)} />
+          ))}
+        </ScrollView>
+      )}
+      <FlashList
+        data={items}
+        renderItem={renderItem}
+        keyExtractor={(item) => item.key}
+        getItemType={(item) => item.type}
+        stickyHeaderIndices={stickyHeaderIndices}
+        ListEmptyComponent={emptyState}
+        contentContainerStyle={{ paddingHorizontal: spacing.xl, paddingBottom: spacing.xxl, flexGrow: 1 }}
+        keyboardDismissMode="on-drag"
+        keyboardShouldPersistTaps="handled"
+        refreshing={pulled && query.isFetching}
+        onRefresh={() => {
+          setPulled(true);
+          query.refetch().finally(() => setPulled(false));
+        }}
+      />
+    </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  titleRow: { flexDirection: "row", alignItems: "center" },
+  chips: { flexGrow: 0 },
+  center: { alignSelf: "center" },
+  uppercase: { textTransform: "uppercase" },
+  sectionHeader: { flexDirection: "row" },
+  cardRow: { borderLeftWidth: StyleSheet.hairlineWidth, borderRightWidth: StyleSheet.hairlineWidth, overflow: "hidden" },
+  divider: { height: StyleSheet.hairlineWidth, marginLeft: 68 },
+});

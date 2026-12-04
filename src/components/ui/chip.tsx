@@ -9,8 +9,11 @@ type ChipProps = {
   label: string;
   selected: boolean;
   onPress: () => void;
-  /** "radio" for one-of-many (category picker), "checkbox" for multi-select filters. */
-  role?: "radio" | "checkbox";
+  /**
+   * "radio" for one-of-many (category picker), "checkbox" for multi-select filters,
+   * "button" for a chip that opens something (the Expenses month chip opens the filter sheet).
+   */
+  role?: "radio" | "checkbox" | "button";
 };
 
 /** Figma Chip. The selected state adds a check icon, so it never relies on color alone. */
@@ -21,7 +24,7 @@ export function Chip({ label, selected, onPress, role = "checkbox" }: ChipProps)
     <Pressable
       accessibilityRole={role}
       accessibilityLabel={label}
-      accessibilityState={role === "radio" ? { selected } : { checked: selected }}
+      accessibilityState={role === "radio" ? { selected } : role === "checkbox" ? { checked: selected } : undefined}
       onPress={onPress}
       hitSlop={{ top: (minTouchTarget - 40) / 2, bottom: (minTouchTarget - 40) / 2 }}
       android_ripple={{ color: colors.border, foreground: true }}
@@ -37,10 +40,11 @@ export function Chip({ label, selected, onPress, role = "checkbox" }: ChipProps)
         },
       ]}
     >
-      {selected ? <Icon name="checkCircle" color={colors.onPrimary} size={16} /> : null}
+      {selected && role !== "button" ? <Icon name="checkCircle" color={colors.onPrimary} size={16} /> : null}
       <Text variant="callout" style={{ color: selected ? colors.onPrimary : colors.text }}>
         {label}
       </Text>
+      {role === "button" ? <Icon name="chevronDown" color={selected ? colors.onPrimary : colors.text} size={16} /> : null}
     </Pressable>
   );
 }

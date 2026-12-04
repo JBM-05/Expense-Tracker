@@ -27,7 +27,17 @@ export default function AppLayout() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="expense/new" options={{ title: "New expense", presentation: "modal" }} />
         <Stack.Screen name="expense/edit/[id]" options={{ title: "Edit expense", presentation: "modal" }} />
-        <Stack.Screen name="expense/[id]" options={{ title: "Expense" }} />
+        <Stack.Screen
+          name="expense-filter"
+          options={{
+            presentation: "formSheet",
+            headerShown: false,
+            sheetGrabberVisible: true,
+            sheetAllowedDetents: [0.85, 1],
+            sheetCornerRadius: 24,
+            contentStyle: { backgroundColor: colors.surface },
+          }}
+        />
       </Stack.Protected>
     </Stack>
   );

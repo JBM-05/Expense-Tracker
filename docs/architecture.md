@@ -24,9 +24,9 @@ The stack is fixed by the capstone proposal (`docs/proposal/`): Expo SDK 57, Exp
 src/
   app/                       routes only: each file renders one feature screen
     _layout.tsx              providers + Stack.Protected auth gate
-    (auth)/                  welcome, sign-in, sign-up, forgot-password
-    (app)/_layout.tsx        stack: tabs, expense/new (modal), expense/[id]
-    (app)/(tabs)/            index (Home), expenses, reports, profile
+    (auth)/                  welcome, sign-in, sign-up, forgot-password, check-email
+    (app)/_layout.tsx        stack: onboarding/*, tabs, expense/new + expense/edit/[id] (modals), expense-filter (form sheet)
+    (app)/(tabs)/            index (Home), expenses/ (own stack: list + [id] detail), reports, profile
   features/<name>/
     screens/                 screen bodies rendered by routes
     components/              UI used only by this feature

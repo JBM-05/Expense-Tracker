@@ -39,6 +39,8 @@ export const icons = {
   logOut: { ios: "rectangle.portrait.and.arrow.right", android: "logout" },
   wallet: { ios: "wallet.pass", android: "account_balance_wallet" },
   x: { ios: "xmark", android: "close" },
+  pencil: { ios: "pencil", android: "edit" },
+  chevronDown: { ios: "chevron.down", android: "expand_more" },
   xCircle: { ios: "xmark.circle.fill", android: "cancel" },
   sliders: { ios: "slider.horizontal.3", android: "tune" },
   lock: { ios: "lock", android: "lock" },

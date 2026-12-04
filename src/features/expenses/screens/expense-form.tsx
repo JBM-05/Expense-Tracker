@@ -1,14 +1,13 @@
 import { randomUUID } from "expo-crypto";
 import { Stack, useRouter } from "expo-router";
 import { useRef, useState } from "react";
-import { Alert, Platform, Pressable, StyleSheet, View, type TextInput } from "react-native";
+import { Alert, Platform, StyleSheet, View, type TextInput } from "react-native";
 
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { Screen } from "@/components/ui/screen";
 import { useSnackbar } from "@/components/ui/snackbar";
-import { Text } from "@/components/ui/text";
 import { TextField } from "@/components/ui/text-field";
 import { NOTE_MAX_LENGTH, type Expense } from "@/contracts/expense";
 import { selectCurrentUser } from "@/features/auth/model/auth-slice";
@@ -24,6 +23,7 @@ import { useAttachReceiptMutation, useCreateExpenseMutation, useDeleteExpenseMut
 import { AmountField } from "../components/amount-field";
 import { CategoryPicker } from "../components/category-picker";
 import { DateField } from "../components/date-field";
+import { HeaderTextButton } from "../components/header-text-button";
 import { ReceiptTile, type ReceiptState } from "../components/receipt-tile";
 import type { Category } from "../model/categories";
 
@@ -199,18 +199,6 @@ export function ExpenseForm(props: ExpenseFormProps) {
   );
 }
 
-function HeaderTextButton({ label, onPress, strong = false, disabled = false }: { label: string; onPress: () => void; strong?: boolean; disabled?: boolean }) {
-  return (
-    <Pressable accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} hitSlop={12} style={styles.headerButton}>
-      <Text variant={strong ? "headline" : "body"} color="primaryText" style={disabled && styles.disabled}>
-        {label}
-      </Text>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   spacer: { flexGrow: 1 },
-  headerButton: { minHeight: 44, justifyContent: "center", paddingHorizontal: 4 },
-  disabled: { opacity: 0.5 },
 });
