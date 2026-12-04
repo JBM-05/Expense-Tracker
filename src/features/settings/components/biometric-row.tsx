@@ -11,5 +11,5 @@ import { biometricUnlockChanged, selectBiometricUnlock } from "../model/settings
 export function BiometricRow() {
   const dispatch = useAppDispatch();
   const on = useAppSelector(selectBiometricUnlock);
-  return <ToggleRow icon="scanFace" label={BIOMETRIC_UNLOCK_LABEL} checked={on} onCheckedChange={(next) => dispatch(biometricUnlockChanged(next))} />;
+  return <ToggleRow icon="biometric" label={BIOMETRIC_UNLOCK_LABEL} checked={on} onCheckedChange={(next) => dispatch(biometricUnlockChanged(next))} />;
 }

@@ -33,7 +33,7 @@ export function BudgetSheetScreen() {
   const ready = !budget.isLoading;
 
   return (
-    <SafeAreaView edges={["bottom", "left", "right"]} style={[styles.fill, { backgroundColor: colors.surface }]}>
+    <SafeAreaView edges={["bottom", "left", "right"]} style={{ backgroundColor: colors.surface }}>
       <SheetHeader title="Monthly budget" onClose={() => router.back()} />
       {ready ? (
         <BudgetForm month={month} initialMinor={budget.data?.amountMinor ?? null} />

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Platform, Pressable, StyleSheet, View } from "react-native";
 
+import { useLargeText } from "@/theme/use-large-text";
 import { useTheme } from "@/theme/use-theme";
 
 import { IconBadge } from "./card";
@@ -22,9 +23,13 @@ export type ExpenseRowProps = {
   trailing?: ReactNode;
 };
 
-/** Figma Expense Row: category badge, note and meta, amount. Min height 64. */
+/**
+ * Figma Expense Row: category badge, note and meta, amount. Min height 64.
+ * At large text sizes the amount moves under the note so the note is not cut to a few letters.
+ */
 export function ExpenseRow({ icon, iconColor, title, subtitle, amount, onPress, accessibilityActions, onAccessibilityAction }: ExpenseRowProps) {
   const { colors, spacing } = useTheme();
+  const stacked = useLargeText();
   return (
     <Pressable
       accessibilityRole={onPress ? "button" : undefined}
@@ -42,14 +47,15 @@ export function ExpenseRow({ icon, iconColor, title, subtitle, amount, onPress, 
     >
       <IconBadge icon={icon} color={iconColor} />
       <View style={styles.text}>
-        <Text variant="bodyStrong" numberOfLines={1}>
+        <Text variant="bodyStrong" numberOfLines={stacked ? 2 : 1}>
           {title}
         </Text>
-        <Text variant="footnote" color="textMuted" numberOfLines={1}>
+        <Text variant="footnote" color="textMuted" numberOfLines={stacked ? 2 : 1}>
           {subtitle}
         </Text>
+        {stacked ? <Text variant="bodyStrong">{amount}</Text> : null}
       </View>
-      <Text variant="bodyStrong">{amount}</Text>
+      {stacked ? null : <Text variant="bodyStrong">{amount}</Text>}
     </Pressable>
   );
 }

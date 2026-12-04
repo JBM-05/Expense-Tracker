@@ -79,7 +79,7 @@ export function CategoryReportScreen({ category }: { category: Category }) {
                     {...row}
                     subtitle={when}
                     iconColor={color}
-                    onPress={() => router.push({ pathname: "/expenses/[id]", params: { id: expense.id } })}
+                    onPress={() => router.push({ pathname: "/expenses/[id]", params: { id: expense.id } }, { withAnchor: true })}
                   />
                 </View>
               );

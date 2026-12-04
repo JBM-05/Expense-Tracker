@@ -1,6 +1,6 @@
-import { FlashList } from "@shopify/flash-list";
+import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -49,6 +49,13 @@ export function ExpensesScreen() {
     q: search || undefined,
     sort: filters.sort,
   });
+  // A new month, filter, search or sort is a new list: start it from the top, not mid-way.
+  const list = useRef<FlashListRef<ExpenseListItem>>(null);
+  const listKey = JSON.stringify([month, filters.categories, search, filters.sort]);
+  useEffect(() => {
+    list.current?.scrollToOffset({ offset: 0, animated: false });
+  }, [listKey]);
+
   const { items, stickyHeaderIndices } = buildExpenseList(query.data?.items ?? [], { sort: filters.sort, now, timeZone, currency });
 
   const activeFilters = (filters.categories.length > 0 ? 1 : 0) + (filters.sort !== "newest" ? 1 : 0) + (month !== currentMonth ? 1 : 0);
@@ -66,7 +73,7 @@ export function ExpensesScreen() {
   const renderItem = ({ item }: { item: ExpenseListItem }) => {
     if (item.type === "header") {
       return (
-        <View accessible accessibilityRole="header" accessibilityLabel={item.accessibilityLabel} style={[styles.sectionHeader, { backgroundColor: colors.background, paddingTop: spacing.md, paddingBottom: spacing.sm }]}>
+        <View accessible accessibilityRole="header" accessibilityLabel={item.accessibilityLabel} style={[styles.sectionHeader, { backgroundColor: colors.background, paddingHorizontal: spacing.xl, paddingTop: spacing.md, paddingBottom: spacing.sm }]}>
           <Text variant="label" color="textMuted" style={styles.uppercase}>
             {`${item.label} · ${item.total}`}
           </Text>
@@ -76,9 +83,12 @@ export function ExpensesScreen() {
     const { expense, row, first, last } = item;
     return (
       <View
+        // A new view whenever the row's corners change (e.g. after a delete is undone): Android keeps
+        // the old clip of an overflow-hidden view whose radii change, which left the row blank.
+        key={`${expense.id}:${first ? "first" : ""}:${last ? "last" : ""}`}
         style={[
           styles.cardRow,
-          { backgroundColor: colors.surface, borderColor: colors.border },
+          { backgroundColor: colors.surface, borderColor: colors.border, marginHorizontal: spacing.xl },
           first && { borderTopWidth: StyleSheet.hairlineWidth, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg },
           last && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomLeftRadius: radius.lg, borderBottomRightRadius: radius.lg, marginBottom: spacing.sm },
         ]}
@@ -94,7 +104,7 @@ export function ExpensesScreen() {
     );
   };
 
-  const emptyState = () => {
+  const emptyContent = () => {
     if (query.isLoading) return <ActivityIndicator accessibilityLabel="Loading expenses" color={colors.primary} style={{ marginTop: spacing.xxl }} />;
     if (query.error && !query.data) {
       return (
@@ -188,22 +198,28 @@ export function ExpensesScreen() {
           ))}
         </ScrollView>
       )}
-      <FlashList
-        data={items}
-        renderItem={renderItem}
-        keyExtractor={(item) => item.key}
-        getItemType={(item) => item.type}
-        stickyHeaderIndices={stickyHeaderIndices}
-        ListEmptyComponent={emptyState}
-        contentContainerStyle={{ paddingHorizontal: spacing.xl, paddingBottom: spacing.xxl, flexGrow: 1 }}
-        keyboardDismissMode="on-drag"
-        keyboardShouldPersistTaps="handled"
-        refreshing={pulled && query.isFetching}
-        onRefresh={() => {
-          setPulled(true);
-          query.refetch().finally(() => setPulled(false));
-        }}
-      />
+      {/* FlashList 2.0 measures its first-item offset against its own position in the parent, so it
+          must sit at y = 0 of its parent or sticky headers switch at the wrong scroll offset. */}
+      <View style={styles.fill}>
+        <FlashList
+          ref={list}
+          data={items}
+          renderItem={renderItem}
+          keyExtractor={(item) => item.key}
+          getItemType={(item) => item.type}
+          stickyHeaderIndices={stickyHeaderIndices}
+          ListEmptyComponent={<View style={{ flexGrow: 1, paddingHorizontal: spacing.xl }}>{emptyContent()}</View>}
+          // Horizontal insets live on the items: the sticky header copy is drawn outside the content container.
+          contentContainerStyle={{ paddingBottom: spacing.xxl, flexGrow: 1 }}
+          keyboardDismissMode="on-drag"
+          keyboardShouldPersistTaps="handled"
+          refreshing={pulled && query.isFetching}
+          onRefresh={() => {
+            setPulled(true);
+            query.refetch().finally(() => setPulled(false));
+          }}
+        />
+      </View>
     </SafeAreaView>
   );
 }

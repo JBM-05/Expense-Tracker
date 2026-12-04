@@ -1,4 +1,5 @@
-import { StyleSheet, TextInput, View } from "react-native";
+import { useRef } from "react";
+import { Pressable, StyleSheet, TextInput, View } from "react-native";
 
 import { useTheme } from "@/theme/use-theme";
 
@@ -23,9 +24,14 @@ type AmountCardProps = {
 /** Figma budget amount: a large editable amount with the currency code after it (A7, E2). */
 export function AmountCard({ value, onChangeText, currency, accessibilityLabel, label, caption, error, fill = "surface" }: AmountCardProps) {
   const { colors, radius, typography } = useTheme();
+  const input = useRef<TextInput>(null);
   return (
     <View style={{ gap: 6 }}>
-      <View
+      {/* The whole card focuses the field: the input itself is only as wide as its digits. Screen
+          readers still reach the input directly, so the card is not an accessibility element. */}
+      <Pressable
+        accessible={false}
+        onPress={() => input.current?.focus()}
         style={[
           styles.card,
           { backgroundColor: fill === "surface" ? colors.surface : colors.background, borderColor: error ? colors.danger : colors.primary, borderRadius: radius.lg },
@@ -38,6 +44,7 @@ export function AmountCard({ value, onChangeText, currency, accessibilityLabel, 
         ) : null}
         <View style={styles.row}>
           <TextInput
+            ref={input}
             value={value}
             onChangeText={onChangeText}
             accessibilityLabel={accessibilityLabel}
@@ -57,7 +64,7 @@ export function AmountCard({ value, onChangeText, currency, accessibilityLabel, 
             {caption}
           </Text>
         ) : null}
-      </View>
+      </Pressable>
       {error ? (
         <View style={styles.errorRow} accessible accessibilityRole="alert" accessibilityLabel={`Error: ${error}`}>
           <Icon name="alertCircle" color={colors.danger} size={16} />

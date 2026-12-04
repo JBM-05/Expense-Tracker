@@ -31,7 +31,7 @@ This repository holds the mobile app. The app's architecture and foundations are
 | Expenses list, search, filter sheet, detail, swipe to delete with Undo (C1–C6) | Done on the mock API |
 | Reports donut and category drill-down, profile, budget sheet, account deletion (D1–D2, E1–E3) | Done on the mock API |
 | States: offline, 80% warning, over budget, network error (F1, F2, F4) | Done on the mock API |
-| Dark mode and Android pass (F5–F8) | Built from tokens and platform conventions; device check in progress |
+| Dark mode and Android pass (F5–F8) | Checked on the Android emulator (API 36): light and dark, 200% text size, system back, every flow on the mock API. Not yet checked on iOS devices or with TalkBack/VoiceOver running |
 | API client: timeouts, session refresh, response checks | Done |
 | Local SQLite database (offline queue and cache tables) | Done |
 | Money and month/time-zone helpers, with tests | Done |

@@ -1,5 +1,5 @@
-import { forwardRef } from "react";
-import { StyleSheet, TextInput, View } from "react-native";
+import { forwardRef, useImperativeHandle, useRef } from "react";
+import { Pressable, StyleSheet, TextInput, View } from "react-native";
 
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
@@ -19,9 +19,15 @@ export const AmountField = forwardRef<TextInput, AmountFieldProps>(function Amou
   ref,
 ) {
   const { colors, radius, spacing, typography } = useTheme();
+  const input = useRef<TextInput>(null);
+  useImperativeHandle(ref, () => input.current as TextInput, []);
   return (
     <View style={{ gap: spacing.sm }}>
-      <View
+      {/* The whole card focuses the field: the input itself is only as wide as its digits. Screen
+          readers still reach the input directly, so the card is not an accessibility element. */}
+      <Pressable
+        accessible={false}
+        onPress={() => input.current?.focus()}
         style={[
           styles.card,
           {
@@ -37,7 +43,7 @@ export const AmountField = forwardRef<TextInput, AmountFieldProps>(function Amou
         </Text>
         <View style={styles.row}>
           <TextInput
-            ref={ref}
+            ref={input}
             value={value}
             onChangeText={onChangeText}
             accessibilityLabel={`Amount in ${currency}`}
@@ -53,7 +59,7 @@ export const AmountField = forwardRef<TextInput, AmountFieldProps>(function Amou
             {currency}
           </Text>
         </View>
-      </View>
+      </Pressable>
       {error ? (
         <View style={[styles.error, { gap: 6 }]} accessible accessibilityRole="alert" accessibilityLabel={`Error: ${error}`}>
           <Icon name="alertCircle" color={colors.danger} size={16} />

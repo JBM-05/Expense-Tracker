@@ -33,7 +33,7 @@ export default function AppLayout() {
             presentation: "formSheet",
             headerShown: false,
             sheetGrabberVisible: true,
-            sheetAllowedDetents: [0.85, 1],
+            sheetAllowedDetents: "fitToContents",
             sheetCornerRadius: 24,
             contentStyle: { backgroundColor: colors.surface },
           }}
@@ -44,7 +44,7 @@ export default function AppLayout() {
             presentation: "formSheet",
             headerShown: false,
             sheetGrabberVisible: true,
-            sheetAllowedDetents: [0.7, 1],
+            sheetAllowedDetents: "fitToContents",
             sheetCornerRadius: 24,
             contentStyle: { backgroundColor: colors.surface },
           }}

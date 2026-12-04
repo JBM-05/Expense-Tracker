@@ -34,7 +34,8 @@ export const icons = {
   chevronRight: { ios: "chevron.right", android: "chevron_right" },
   chevronLeft: { ios: "chevron.left", android: "chevron_left" },
   search: { ios: "magnifyingglass", android: "search" },
-  scanFace: { ios: "faceid", android: "face" },
+  // Matches BIOMETRIC_UNLOCK_LABEL: Face ID on iOS, fingerprint on Android.
+  biometric: { ios: "faceid", android: "fingerprint" },
   calendar: { ios: "calendar", android: "calendar_today" },
   logOut: { ios: "rectangle.portrait.and.arrow.right", android: "logout" },
   wallet: { ios: "wallet.pass", android: "account_balance_wallet" },

@@ -15,6 +15,7 @@ import { monthKeyOf, monthName } from "@/lib/date";
 import { deviceTimeZone } from "@/lib/locale";
 import { formatAmount, formatWholeAmount } from "@/lib/money";
 import { useAppSelector } from "@/store/hooks";
+import { useLargeText } from "@/theme/use-large-text";
 import { useTheme } from "@/theme/use-theme";
 
 import { useGetReportSummaryQuery } from "../api";
@@ -28,6 +29,8 @@ import { biggestCategorySentence, categoryShares } from "../model/report-display
 export function ReportsScreen({ settings }: { settings?: ReactNode }) {
   const router = useRouter();
   const { categoryColors, colors, spacing, minTouchTarget } = useTheme();
+  // Large text: the legend goes under the donut so category names are not cut off.
+  const stacked = useLargeText();
   const user = useAppSelector(selectCurrentUser);
   const currency = user?.currency ?? "LYD";
   const month = monthKeyOf(new Date(), user?.timeZone ?? deviceTimeZone());
@@ -61,9 +64,9 @@ export function ReportsScreen({ settings }: { settings?: ReactNode }) {
             {formatWholeAmount(summary.data.spentMinor, currency)}
           </Text>
         </View>
-        <View style={[styles.chartRow, { gap: 20 }]}>
+        <View style={[stacked ? styles.chartColumn : styles.chartRow, { gap: 20 }]}>
           <DonutChart segments={shares.map((share) => ({ key: share.category, value: share.totalMinor, color: categoryColors[share.category] }))} />
-          <View style={styles.fill}>
+          <View style={stacked ? styles.stretch : styles.fill}>
             {shares.map((share) => (
               <Pressable
                 key={share.category}
@@ -116,6 +119,8 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   cardHeader: { flexDirection: "row", alignItems: "center" },
   chartRow: { flexDirection: "row", alignItems: "center" },
+  chartColumn: { alignItems: "center" },
+  stretch: { alignSelf: "stretch" },
   legendRow: { flexDirection: "row", alignItems: "center" },
   dot: { width: 10, height: 10, borderRadius: 5 },
 });

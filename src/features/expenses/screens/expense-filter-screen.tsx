@@ -77,7 +77,7 @@ export function ExpenseFilterScreen() {
   };
 
   return (
-    <SafeAreaView edges={["bottom", "left", "right"]} style={[styles.fill, { backgroundColor: colors.surface }]}>
+    <SafeAreaView edges={["bottom", "left", "right"]} style={{ backgroundColor: colors.surface }}>
       <SheetHeader title="Filter & sort" onClose={() => router.back()} />
       <ScrollView contentContainerStyle={{ padding: spacing.xl, gap: spacing.md }}>
         <Text variant="headline" accessibilityRole="header">
