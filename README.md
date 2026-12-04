@@ -21,7 +21,7 @@ The app has four tabs (Home, Expenses, Reports, Profile) and an Add Expense scre
 
 ## Current status
 
-This repository holds the mobile app. The app's architecture and foundations are in place; the product features are built sprint by sprint (see [docs/architecture.md § 8](docs/architecture.md#8-planned-work-by-sprint)).
+This repository holds the mobile app. All 32 Figma screens are built and run on a mock API until the Express API exists. The native parts (offline sync, camera, biometrics, notifications) follow in later sprints (see [docs/architecture.md § 8](docs/architecture.md#8-planned-work-by-sprint)).
 
 | Area | Status |
 | --- | --- |
@@ -36,7 +36,8 @@ This repository holds the mobile app. The app's architecture and foundations are
 | Local SQLite database (offline queue and cache tables) | Done |
 | Money and month/time-zone helpers, with tests | Done |
 | Offline sync, receipt camera, biometric lock, notifications (F3) | Sprint 4 (switches and screens are in place; the native parts are not) |
-| Edit profile, change password, CSV export | No Figma screens yet; the rows explain this |
+| Edit profile, change password, CSV export | No Figma screens yet; the rows show a "coming soon" message |
+| App identifiers (iOS bundle ID, Android package name) | Not chosen yet; needed before the first store build |
 | Express + MongoDB API | Planned (separate package from Sprint 2) |
 
 Until the API exists, development builds can run against a **mock API** that answers the same REST contract from fake data (see [Configure](#2-configure)). Release builds never include it.
@@ -83,7 +84,7 @@ Until the API exists, development builds can run against a **mock API** that ans
 
 | Package | What it is used for |
 | --- | --- |
-| `typescript` | Type checking. |
+| `typescript`, `@types/react` | Type checking. |
 | `eslint`, `eslint-config-expo` | Linting. |
 | `eslint-plugin-boundaries`, `eslint-import-resolver-typescript` | Enforce which folders may import which (see [Project structure](#project-structure)). |
 | `jest`, `jest-expo`, `@types/jest` | Unit tests. |
@@ -142,6 +143,20 @@ Then, in the terminal:
 
 You can also start straight on a platform with `npm run android` or `npm run ios`.
 
+**Development build on the Android emulator:** this builds the app itself instead of using Expo Go. It is how the app was checked on Android. The first build takes about ten minutes.
+
+```powershell
+$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"; npx expo run:android
+```
+
+`ANDROID_HOME` must point to the Android SDK, or the build stops with "SDK location not found". The command creates the `android/` folder (git ignores it). It also adds a placeholder package name (`com.anonymous.pocketwise`) to `app.json` and changes the `android` and `ios` scripts in `package.json`. Don't commit those two changes until the real package name is chosen.
+
+If the emulator shows **"Unable to load script"**, the app can't reach the development server. Forward the port, then reload the app:
+
+```powershell
+adb reverse tcp:8081 tcp:8081
+```
+
 **On a physical phone:** the Expo Go app in the App Store and Google Play only supports the newest Expo SDK, so it may not open this SDK 57 project. Use a [development build](https://docs.expo.dev/develop/development-builds/introduction/) instead. From Sprint 4, biometrics, notifications and the encrypted database need a development build on every device anyway.
 
 ### Scripts
@@ -161,10 +176,12 @@ You can also start straight on a platform with `npm run android` or `npm run ios
 ```
 src/
   app/            routes only (Expo Router): each file is a screen
-    (auth)/       signed-out screens: welcome, sign in, sign up, forgot password
+    (auth)/       signed-out screens: welcome, sign in, sign up, forgot password, check email
     (app)/        signed-in screens
-      (tabs)/     Home, Expenses, Reports, Profile
-      expense/    Add Expense (modal) and expense details
+      onboarding/ first budget and notifications, after sign-up
+      (tabs)/     Home, Expenses (list and details), Reports (summary and category), Profile
+      expense/    Add Expense and Edit Expense (modals)
+                  plus the filter and budget sheets, and the developer screen (development builds only)
   features/       one folder per feature: auth, dashboard, expenses, reports, settings
                   each has screens/, components/, api.ts (server calls) and model/ (state)
   components/ui/  shared accessible UI: Text, Button, Screen, TextField, Banner, Icon…
@@ -181,7 +198,7 @@ Imports may only go "down" this list: routes use features, features use shared c
 
 ## How the main parts work
 
-- **Signing in:** the API returns a short-lived access token and a refresh token. The access token is kept only in memory; the refresh token goes in secure storage. When a request gets a 401, the app refreshes the session once and retries the request. If the refresh fails, it signs the user out.
+- **Signing in:** the API returns a short-lived access token and a refresh token. The access token is kept only in memory; the refresh token goes in secure storage. When a request gets a 401, the app refreshes the session once and retries the request. The user is signed out only if the server rejects the refresh token. If the refresh fails because the phone is offline or the server has an error, the user stays signed in and the screen shows the connection error.
 - **Navigation guard:** signed-out users can only reach the `(auth)` screens and signed-in users only the `(app)` screens. This only controls navigation; the API still checks every request.
 - **Money:** amounts are stored as whole numbers in the currency's smallest unit (for example, dirhams for Libyan dinars), so there are no rounding errors.
 - **Months:** a month starts and ends at midnight in the user's own time zone, not in UTC.
