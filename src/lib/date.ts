@@ -29,6 +29,11 @@ export function addMonths(month: string, n: number): MonthKey {
   return Temporal.PlainYearMonth.from(month).add({ months: n }).toString() as MonthKey;
 }
 
+/** Number of days in a "YYYY-MM" month. */
+export function daysInMonth(month: string): number {
+  return Temporal.PlainYearMonth.from(month).daysInMonth;
+}
+
 /** Days left in the current month including today, in the given time zone. */
 export function daysLeftInMonth(now: Date | string, timeZone: string): number {
   const today = toInstant(now).toZonedDateTimeISO(timeZone).toPlainDate();

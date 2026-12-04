@@ -33,7 +33,11 @@ export function register(request: MockRequest): MockResult {
   const parsed = RegisterInputSchema.safeParse(request.body);
   if (!parsed.success) return invalid(parsed.error.issues);
   const { password, ...profile } = parsed.data;
-  const user = { id: newId("user"), ...profile, notifications: { ...DEFAULT_NOTIFICATIONS } };
+  if (db.account?.user.email === profile.email) {
+    return fail(409, "EMAIL_TAKEN", "An account with this email already exists. Log in instead.");
+  }
+  // Notifications stay off until the user opts in (onboarding step A8 or Settings).
+  const user = { id: newId("user"), ...profile, notifications: { ...DEFAULT_NOTIFICATIONS, budgetAlerts: false, dailyReminder: false } };
   db.account = { user, password };
   db.expenses = [];
   db.budgets = new Map();

@@ -60,9 +60,23 @@ function RowContent({ icon, label, value, tone = "default", trailing }: RowBaseP
   );
 }
 
-/** Figma List Row: icon, label, optional value and a chevron. Opens another screen or sheet. */
-export function ListRow({ onPress, ...props }: RowBaseProps & { onPress: () => void }) {
+/**
+ * Figma List Row: icon, label, optional value and a chevron. Opens another screen or sheet.
+ * Without onPress it is a read-only row with no chevron, so it never looks tappable when it is not.
+ */
+export function ListRow({ onPress, ...props }: RowBaseProps & { onPress?: () => void }) {
   const { colors, spacing } = useTheme();
+  if (!onPress) {
+    return (
+      <View
+        accessible
+        accessibilityLabel={props.value ? `${props.label}, ${props.value}` : props.label}
+        style={[styles.row, { gap: spacing.md, paddingLeft: spacing.lg, paddingRight: spacing.lg, minHeight: 52 }]}
+      >
+        <RowContent {...props} />
+      </View>
+    );
+  }
   return (
     <Pressable
       accessibilityRole="button"

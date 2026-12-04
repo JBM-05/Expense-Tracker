@@ -6,6 +6,7 @@ import { StyleSheet } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { Provider as ReduxProvider } from "react-redux";
 
+import { SnackbarProvider } from "@/components/ui/snackbar";
 import { selectAuthStatus } from "@/features/auth/model/auth-slice";
 import { restoreSession } from "@/features/auth/model/restore-session";
 import { DATABASE_NAME, migrateDbIfNeeded } from "@/lib/db/database";
@@ -52,15 +53,17 @@ function RootNavigator() {
 
   return (
     <ThemeProvider value={navigationTheme}>
-      <StatusBar style="auto" />
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Protected guard={status === "signedIn"}>
-          <Stack.Screen name="(app)" />
-        </Stack.Protected>
-        <Stack.Protected guard={status !== "signedIn"}>
-          <Stack.Screen name="(auth)" />
-        </Stack.Protected>
-      </Stack>
+      <StatusBar style={dark ? "light" : "dark"} />
+      <SnackbarProvider>
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Protected guard={status === "signedIn"}>
+            <Stack.Screen name="(app)" />
+          </Stack.Protected>
+          <Stack.Protected guard={status !== "signedIn"}>
+            <Stack.Screen name="(auth)" />
+          </Stack.Protected>
+        </Stack>
+      </SnackbarProvider>
     </ThemeProvider>
   );
 }

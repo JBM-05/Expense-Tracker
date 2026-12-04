@@ -6,3 +6,6 @@ jest.mock('react-native-reanimated', () => ({
   useReducedMotion: () => false,
 }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
+
+// Tests never reach a server; a placeholder URL keeps base-api from warning on every import.
+process.env.EXPO_PUBLIC_API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://api.example.test';
