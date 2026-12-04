@@ -21,6 +21,7 @@ import { selectIsOffline } from "@/store/ui-slice";
 import { useTheme } from "@/theme/use-theme";
 
 import { BudgetCard } from "../components/budget-card";
+import { budgetStatus } from "../model/budget";
 
 const RECENT_COUNT = 4;
 
@@ -39,6 +40,8 @@ export function HomeScreen() {
 
   const summary = useGetReportSummaryQuery(month);
   const recent = useGetExpensesQuery({ month, sort: "newest", limit: RECENT_COUNT });
+  const daysLeft = daysLeftInMonth(now, timeZone);
+  const status = summary.data ? budgetStatus(summary.data.budgetMinor, summary.data.spentMinor, daysLeft, currency) : null;
   const refreshing = (summary.isFetching && !summary.isLoading) || (recent.isFetching && !recent.isLoading);
   const refresh = () => {
     summary.refetch();
@@ -60,8 +63,11 @@ export function HomeScreen() {
       </View>
 
       {offline ? (
-        <Banner tone="offline" title="You're offline" message="Anything you add now is saved on this phone and syncs later." />
+        <Banner tone="offline" title="You’re offline" message="Expenses you add are saved on this phone and sync when you’re back online." />
       ) : null}
+
+      {/* F2: over budget leads with the danger banner; F1: the 80% warning follows the card. */}
+      {status?.level === "over" && status.banner ? <Banner {...status.banner} /> : null}
 
       {summary.data ? (
         summary.data.budgetMinor > 0 ? (
@@ -70,7 +76,7 @@ export function HomeScreen() {
             budgetMinor={summary.data.budgetMinor}
             spentMinor={summary.data.spentMinor}
             currency={currency}
-            daysLeft={daysLeftInMonth(now, timeZone)}
+            daysLeft={daysLeft}
           />
         ) : (
           <Card style={{ padding: spacing.lg }}>
@@ -81,6 +87,8 @@ export function HomeScreen() {
       ) : summary.error ? (
         <Banner tone="danger" title="Couldn't load your budget" message={describeRequestError(summary.error)} />
       ) : null}
+
+      {status?.level === "warning" && status.banner ? <Banner {...status.banner} /> : null}
 
       <Button title="Add expense" icon="plus" onPress={() => router.push("/expense/new")} />
 

@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { Alert, StyleSheet, View } from "react-native";
 
@@ -25,6 +26,7 @@ function comingSoon(title: string, message: string) {
 
 /** Figma E1 Profile, with E3 account deletion (required in-app by Apple and Google). */
 export function ProfileScreen() {
+  const router = useRouter();
   const dispatch = useAppDispatch();
   const { colors, spacing } = useTheme();
   const user = useAppSelector(selectCurrentUser);
@@ -95,6 +97,12 @@ export function ProfileScreen() {
         <ListRow icon="receipt" label="Export expenses (CSV)" onPress={() => comingSoon("Export expenses", "CSV export arrives in a later update.")} />
         <ListRow icon="shield" label="Privacy policy" onPress={openPrivacyPolicy} />
       </RowGroup>
+
+      {__DEV__ ? (
+        <RowGroup>
+          <ListRow icon="wrench" label="Developer: scenarios & theme" onPress={() => router.push("/dev")} />
+        </RowGroup>
+      ) : null}
 
       <RowGroup>
         <ListRow icon="logOut" label="Log out" onPress={() => dispatch(signedOut())} />

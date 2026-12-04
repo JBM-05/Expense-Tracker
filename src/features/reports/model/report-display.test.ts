@@ -1,4 +1,6 @@
-import { biggestCategorySentence, categoryShares, formatWholeAmount, weekBars } from "./report-display";
+import { formatWholeAmount } from "@/lib/money";
+
+import { biggestCategorySentence, categoryShares, weekBars } from "./report-display";
 
 describe("categoryShares", () => {
   it("rounds to whole percentages that add up to 100", () => {

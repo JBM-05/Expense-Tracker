@@ -13,13 +13,13 @@ import { CATEGORY_META } from "@/features/expenses/model/categories";
 import { describeRequestError } from "@/lib/api/errors";
 import { monthKeyOf, monthName } from "@/lib/date";
 import { deviceTimeZone } from "@/lib/locale";
-import { formatAmount } from "@/lib/money";
+import { formatAmount, formatWholeAmount } from "@/lib/money";
 import { useAppSelector } from "@/store/hooks";
 import { useTheme } from "@/theme/use-theme";
 
 import { useGetReportSummaryQuery } from "../api";
 import { DonutChart } from "../components/donut-chart";
-import { biggestCategorySentence, categoryShares, formatWholeAmount } from "../model/report-display";
+import { biggestCategorySentence, categoryShares } from "../model/report-display";
 
 /**
  * Figma D1 Reports: this month's spending by category (donut plus a text legend

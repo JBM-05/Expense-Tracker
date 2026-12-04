@@ -25,14 +25,18 @@ This repository holds the mobile app. The app's architecture and foundations are
 
 | Area | Status |
 | --- | --- |
-| Navigation: signed-out screens, four tabs, Add Expense modal | Done |
-| Sign-in form, session restore and token storage | Done (needs the API) |
+| Navigation: signed-out screens, onboarding, four tabs, modals and form sheets | Done |
+| Sign-in, sign-up, forgot password, onboarding budget and notifications (Figma A1–A8) | Done on the mock API |
+| Dashboard, Add and Edit Expense with Undo (B1–B5) | Done on the mock API |
+| Expenses list, search, filter sheet, detail, swipe to delete with Undo (C1–C6) | Done on the mock API |
+| Reports donut and category drill-down, profile, budget sheet, account deletion (D1–D2, E1–E3) | Done on the mock API |
+| States: offline, 80% warning, over budget, network error (F1, F2, F4) | Done on the mock API |
+| Dark mode and Android pass (F5–F8) | Built from tokens and platform conventions; device check in progress |
 | API client: timeouts, session refresh, response checks | Done |
 | Local SQLite database (offline queue and cache tables) | Done |
 | Money and month/time-zone helpers, with tests | Done |
-| Light and dark theme, accessible UI components | Done |
-| Sign-up, expenses list, budgets, reports | Planned |
-| Offline sync, receipt photo, biometric lock, notifications | Planned |
+| Offline sync, receipt camera, biometric lock, notifications (F3) | Sprint 4 (switches and screens are in place; the native parts are not) |
+| Edit profile, change password, CSV export | No Figma screens yet; the rows explain this |
 | Express + MongoDB API | Planned (separate package from Sprint 2) |
 
 Until the API exists, development builds can run against a **mock API** that answers the same REST contract from fake data (see [Configure](#2-configure)). Release builds never include it.
@@ -69,7 +73,9 @@ Until the API exists, development builds can run against a **mock API** that ans
 | `expo-symbols` | SF Symbols on iOS and Material Symbols on Android. |
 | `expo-crypto` | Generates the `clientId` (UUID) for each new expense, so offline replays can't create duplicates. |
 | `expo-splash-screen`, `expo-status-bar`, `expo-system-ui` | Splash screen, status bar and system colours. |
-| `@expo/ui` | Native controls (pickers, switches, menus) for later screens. |
+| `@expo/ui` | Native switches and date/time pickers. |
+| `@shopify/flash-list` | The grouped expenses list (recycled rows, sticky day headers). |
+| `react-native-svg` | The Reports donut chart. |
 | `expo-constants`, `expo-linking`, `expo-font`, `expo-image`, `expo-device`, `expo-web-browser`, `expo-glass-effect` | Included by the Expo template. |
 | `@react-native-async-storage/async-storage`, `react-dom`, `react-native-web` | Included by the Expo template. Not used for tokens or other sensitive data. |
 
@@ -115,7 +121,11 @@ EXPO_PUBLIC_API_MOCK=1
 
 The mock (`src/lib/api/mock`) answers every endpoint from in-memory fake data taken from the Figma screens, with about 300 ms of delay. It replaces only the network call, so session refresh, response checks and error handling run as they will with the real API. Data resets when the app reloads. The test account for the mock is written at the top of `src/lib/api/mock/seed.ts`; any other password shows the log-in error state. It is a fake account for the mock only.
 
-Without either value the app still runs, but sign-in shows a connection error.
+In development builds, **Profile › Developer: scenarios & theme** switches the mock between the states drawn in Figma: budget data (normal, 80% used, over budget, empty), network (online, error, offline), what the receipt camera returns (photo, permission denied) and light or dark appearance. The screen and the mock are not part of release builds.
+
+Optional: `EXPO_PUBLIC_PRIVACY_POLICY_URL` is the public privacy policy page that Profile opens. Until it is set, the row says the policy will be linked before release.
+
+Without either API value the app still runs, but sign-in shows a connection error.
 
 ### 3. Run
 

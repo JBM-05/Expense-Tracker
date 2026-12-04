@@ -11,7 +11,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { SearchField } from "@/components/ui/search-field";
 import { Text } from "@/components/ui/text";
 import { selectCurrentUser } from "@/features/auth/model/auth-slice";
-import { describeRequestError } from "@/lib/api/errors";
+import { describeRequestError, isNetworkError } from "@/lib/api/errors";
 import { monthKeyOf, monthName } from "@/lib/date";
 import { deviceTimeZone } from "@/lib/locale";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -100,10 +100,11 @@ export function ExpensesScreen() {
       return (
         <EmptyState
           large
+          tone="neutral"
           icon="wifiOff"
-          title="Couldn't load expenses"
-          message={describeRequestError(query.error)}
-          action={<Button title="Try again" variant="secondary" style={styles.center} onPress={() => query.refetch()} />}
+          title="Couldn’t load your expenses"
+          message={isNetworkError(query.error) ? "Check your connection and try again. Anything you add now is still saved on this phone." : describeRequestError(query.error)}
+          action={<Button title="Try again" style={styles.center} onPress={() => query.refetch()} />}
         />
       );
     }

@@ -49,6 +49,7 @@ export default function AppLayout() {
             contentStyle: { backgroundColor: colors.surface },
           }}
         />
+        <Stack.Screen name="dev" options={{ title: "Developer", headerBackTitle: "Profile" }} />
       </Stack.Protected>
     </Stack>
   );

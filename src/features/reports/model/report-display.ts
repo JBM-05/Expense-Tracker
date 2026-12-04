@@ -1,6 +1,6 @@
 import type { Category } from "@/contracts/categories";
 import type { CategoryTotal, WeekTotal } from "@/contracts/report";
-import { formatAmount, minorUnitDigits } from "@/lib/money";
+import { formatWholeAmount } from "@/lib/money";
 
 export type CategoryShare = CategoryTotal & { percent: number };
 
@@ -28,12 +28,6 @@ export function biggestCategorySentence(shares: CategoryShare[], label: (categor
   const biggest = shares.reduce<CategoryShare | null>((best, item) => (best === null || item.totalMinor > best.totalMinor ? item : best), null);
   if (!biggest) return null;
   return `${label(biggest.category)} is your biggest category ${period} (${biggest.percent}%).`;
-}
-
-/** Rounded to a whole currency unit for chart labels: "96 LYD". */
-export function formatWholeAmount(amountMinor: number, currency: string): string {
-  const unit = 10 ** minorUnitDigits(currency);
-  return formatAmount(Math.round(amountMinor / unit) * unit, currency, { trimWhole: true });
 }
 
 export type WeekBar = { week: number; label: string; amount: string; ratio: number };

@@ -99,6 +99,12 @@ export function formatAmount(amountMinor: number, currency: string, options: For
   return `${negative && (whole > 0 || /[1-9]/.test(fraction)) ? MINUS_SIGN : ""}${number} ${currency}`;
 }
 
+/** Rounded to a whole currency unit, for labels and sentences: "96 LYD", "240 LYD". */
+export function formatWholeAmount(amountMinor: number, currency: string): string {
+  const unit = 10 ** minorUnitDigits(currency);
+  return formatAmount(Math.round(amountMinor / unit) * unit, currency, { trimWhole: true });
+}
+
 /** The number part of formatAmount without the currency code: "744", "1,200", "18.50". */
 export function formatAmountNumber(amountMinor: number, currency: string): string {
   return formatAmount(Math.abs(amountMinor), currency, { trimWhole: true }).slice(0, -(currency.length + 1));
