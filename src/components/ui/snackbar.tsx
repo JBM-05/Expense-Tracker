@@ -10,6 +10,8 @@ import { Text } from "./text";
 
 export type SnackbarOptions = {
   message: string;
+  /** "success" shows a check icon (Figma B5); "info" shows none, e.g. for an error. */
+  tone?: "success" | "info";
   /** Text of the action button, usually "Undo". */
   actionLabel?: string;
   onAction?: () => void;
@@ -85,7 +87,7 @@ function SnackbarView({ options, onAction }: { options: SnackbarOptions; onActio
         accessibilityLiveRegion="polite"
         style={[styles.bar, { backgroundColor: colors.text, borderRadius: radius.md, paddingLeft: spacing.lg, gap: spacing.md }]}
       >
-        <Icon name="checkCircle" color={colors.surface} size={20} />
+        {options.tone !== "info" ? <Icon name="checkCircle" color={colors.surface} size={20} /> : null}
         <Text variant="callout" style={[styles.message, { color: colors.surface }]}>
           {options.message}
         </Text>

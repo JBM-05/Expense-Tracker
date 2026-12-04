@@ -99,6 +99,11 @@ export function formatAmount(amountMinor: number, currency: string, options: For
   return `${negative && (whole > 0 || /[1-9]/.test(fraction)) ? MINUS_SIGN : ""}${number} ${currency}`;
 }
 
+/** The number part of formatAmount without the currency code: "744", "1,200", "18.50". */
+export function formatAmountNumber(amountMinor: number, currency: string): string {
+  return formatAmount(Math.abs(amountMinor), currency, { trimWhole: true }).slice(0, -(currency.length + 1));
+}
+
 /** Text to prefill an amount field with, e.g. 18500 LYD → "18.50"; whole amounts → "18". */
 export function amountToInputText(amountMinor: number, currency: string): string {
   const [whole, fraction] = displayParts(amountMinor, currency);

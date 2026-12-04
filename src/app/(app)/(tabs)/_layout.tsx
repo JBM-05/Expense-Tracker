@@ -29,6 +29,8 @@ export default function TabsLayout() {
           name={tab.name}
           options={{
             title: tab.title,
+            // Home draws its own greeting header (Figma B1).
+            headerShown: tab.name !== "index",
             // Explicit label: otherwise the decorative icon adds an empty part (", Home").
             tabBarAccessibilityLabel: tab.title,
             tabBarIcon: ({ color, size }) => <Icon name={tab.icon} color={color} size={size} />,

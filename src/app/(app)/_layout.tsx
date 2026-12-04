@@ -26,6 +26,7 @@ export default function AppLayout() {
       <Stack.Protected guard={!onboarding}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="expense/new" options={{ title: "New expense", presentation: "modal" }} />
+        <Stack.Screen name="expense/edit/[id]" options={{ title: "Edit expense", presentation: "modal" }} />
         <Stack.Screen name="expense/[id]" options={{ title: "Expense" }} />
       </Stack.Protected>
     </Stack>

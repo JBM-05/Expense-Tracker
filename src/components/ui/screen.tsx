@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { RefreshControl, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { SafeAreaView, type Edge } from "react-native-safe-area-context";
 
 import { useTheme } from "@/theme/use-theme";
@@ -12,9 +12,12 @@ type ScreenProps = {
   edges?: Edge[];
   /** Extra content padding or gap, e.g. the 24 pt side margins of the onboarding frames. */
   contentStyle?: StyleProp<ViewStyle>;
+  /** Pull to refresh (scrolling screens only). */
+  refreshing?: boolean;
+  onRefresh?: () => void;
 };
 
-export function Screen({ children, scroll = true, edges = ["left", "right"], contentStyle }: ScreenProps) {
+export function Screen({ children, scroll = true, edges = ["left", "right"], contentStyle, refreshing = false, onRefresh }: ScreenProps) {
   const { colors, spacing } = useTheme();
   const content = { padding: spacing.lg, gap: spacing.lg };
 
@@ -26,7 +29,11 @@ export function Screen({ children, scroll = true, edges = ["left", "right"], con
           contentContainerStyle={[content, styles.grow, contentStyle]}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive"
+          automaticallyAdjustKeyboardInsets
           contentInsetAdjustmentBehavior="automatic"
+          refreshControl={
+            onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} colors={[colors.primary]} /> : undefined
+          }
         >
           {children}
         </ScrollView>
