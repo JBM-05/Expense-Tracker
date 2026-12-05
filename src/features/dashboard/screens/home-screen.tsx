@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { StyleSheet, View } from "react-native";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { ExpenseRow } from "@/components/ui/expense-row";
 import { IconButton } from "@/components/ui/icon-button";
 import { Screen } from "@/components/ui/screen";
 import { Text } from "@/components/ui/text";
+import { TextLink } from "@/components/ui/text-link";
 import { selectCurrentUser } from "@/features/auth/model/auth-slice";
 import { useGetExpensesQuery } from "@/features/expenses/api";
 import { describeExpense } from "@/features/expenses/model/expense-display";
@@ -85,8 +86,12 @@ export function HomeScreen() {
           </Card>
         )
       ) : summary.error ? (
-        <Banner tone="danger" title="Couldn't load your budget" message={describeRequestError(summary.error)} />
-      ) : null}
+        <Banner tone="danger" title="Couldn’t load your budget" message={describeRequestError(summary.error)} />
+      ) : (
+        <Card style={[styles.loadingCard, { padding: spacing.xl }]}>
+          <ActivityIndicator accessibilityLabel="Loading your budget" color={colors.primary} />
+        </Card>
+      )}
 
       {status?.level === "warning" && status.banner ? <Banner {...status.banner} /> : null}
 
@@ -96,25 +101,20 @@ export function HomeScreen() {
         <Text variant="headline" accessibilityRole="header">
           Recent expenses
         </Text>
-        <Button title="See all" variant="ghost" style={styles.seeAll} onPress={() => router.push("/expenses")} />
+        <TextLink title="See all" accessibilityHint="Opens the Expenses tab" onPress={() => router.push("/expenses")} />
       </View>
 
       {recent.data ? (
         recent.data.items.length > 0 ? (
           <Card>
-            {recent.data.items.map((expense, index) => {
-              const row = describeExpense(expense, now, timeZone, currency);
-              return (
-                <View key={expense.id}>
-                  {index > 0 ? <View style={[styles.divider, { backgroundColor: colors.border }]} /> : null}
-                  <ExpenseRow
-                    {...row}
-                    iconColor={categoryColors[expense.category]}
-                    onPress={() => router.push({ pathname: "/expenses/[id]", params: { id: expense.id } }, { withAnchor: true })}
-                  />
-                </View>
-              );
-            })}
+            {recent.data.items.map((expense) => (
+              <ExpenseRow
+                key={expense.id}
+                {...describeExpense(expense, now, timeZone, currency)}
+                iconColor={categoryColors[expense.category]}
+                onPress={() => router.push({ pathname: "/expenses/[id]", params: { id: expense.id } }, { withAnchor: true })}
+              />
+            ))}
           </Card>
         ) : (
           <EmptyState icon="receipt" title="No expenses yet" message="Log your first purchase to see what you have left to spend." />
@@ -122,11 +122,14 @@ export function HomeScreen() {
       ) : recent.error ? (
         <EmptyState
           icon="wifiOff"
-          title="Couldn't load expenses"
+          tone="neutral"
+          title="Couldn’t load your expenses"
           message={describeRequestError(recent.error)}
           action={<Button title="Try again" variant="secondary" onPress={refresh} />}
         />
-      ) : null}
+      ) : (
+        <ActivityIndicator accessibilityLabel="Loading recent expenses" color={colors.primary} />
+      )}
     </Screen>
   );
 }
@@ -135,6 +138,6 @@ const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   headerText: { flex: 1, gap: 2 },
   sectionHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  seeAll: { paddingHorizontal: 8, borderWidth: 0 },
-  divider: { height: StyleSheet.hairlineWidth, marginLeft: 68 },
+  // About the height of the budget card, so the layout doesn't jump when it arrives.
+  loadingCard: { minHeight: 178, alignItems: "center", justifyContent: "center" },
 });
