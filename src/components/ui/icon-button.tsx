@@ -21,7 +21,8 @@ export function IconButton({ icon, accessibilityLabel, onPress, appearance = "pl
   const { colors, minTouchTarget } = useTheme();
   const background = appearance === "filled" ? colors.primary : appearance === "tinted" ? colors.surface : "transparent";
   const tint = color ?? (appearance === "filled" ? colors.onPrimary : colors.text);
-  const diameter = appearance === "plain" ? minTouchTarget : 40;
+  // Figma: 44 pt circles; on Android the hit slop still makes the target 48 dp.
+  const diameter = appearance === "plain" ? minTouchTarget : 44;
   const slop = (minTouchTarget - diameter) / 2;
 
   return (
@@ -38,7 +39,8 @@ export function IconButton({ icon, accessibilityLabel, onPress, appearance = "pl
           height: diameter,
           borderRadius: diameter / 2,
           backgroundColor: background,
-          borderColor: appearance === "tinted" ? colors.border : "transparent",
+          borderColor: colors.border,
+          borderWidth: appearance === "tinted" ? 1 : 0,
           opacity: pressed && Platform.OS === "ios" ? 0.6 : 1,
         },
       ]}
@@ -49,5 +51,5 @@ export function IconButton({ icon, accessibilityLabel, onPress, appearance = "pl
 }
 
 const styles = StyleSheet.create({
-  base: { alignItems: "center", justifyContent: "center", borderWidth: StyleSheet.hairlineWidth },
+  base: { alignItems: "center", justifyContent: "center" },
 });

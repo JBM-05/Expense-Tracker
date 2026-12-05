@@ -8,7 +8,10 @@ import type { WeekBar } from "../model/report-display";
 
 const MAX_BAR_HEIGHT = 96;
 
-/** Figma D2 weekly bars. Each week is read as "Week 1, 96 LYD"; the bar height only repeats the number. */
+/**
+ * Figma D2 weekly bars. Each week is read as "Week 1, 96 LYD"; the bar height only
+ * repeats the number. A week with no spending has no bar, only its "0 LYD" label.
+ */
 export function WeeklyBars({ bars, color }: { bars: WeekBar[]; color: string }) {
   const { spacing } = useTheme();
   return (
@@ -18,7 +21,7 @@ export function WeeklyBars({ bars, color }: { bars: WeekBar[]; color: string }) 
           <Text variant="label" color="textMuted" numberOfLines={1}>
             {bar.amount}
           </Text>
-          <View style={[styles.bar, { height: Math.max(4, Math.round(bar.ratio * MAX_BAR_HEIGHT)), backgroundColor: color }]} />
+          {bar.ratio > 0 ? <View style={[styles.bar, { height: Math.max(4, Math.round(bar.ratio * MAX_BAR_HEIGHT)), backgroundColor: color }]} /> : null}
           <Text variant="footnote" color="textMuted" numberOfLines={1}>
             {bar.label}
           </Text>

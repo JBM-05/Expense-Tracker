@@ -14,6 +14,9 @@ const mockDeleteAccount = jest.fn();
 const mockPutBudget = jest.fn();
 const mockUpdateMe = jest.fn();
 
+// Turning alerts on asks for the system permission first; here the user allows it.
+jest.mock("@/lib/notifications", () => ({ requestNotificationPermission: () => Promise.resolve("granted") }));
+
 jest.mock("expo-router", () => ({ useRouter: () => ({ back: mockBack, push: jest.fn() }) }));
 jest.mock("expo-localization", () => ({ getCalendars: () => [{ timeZone: "Africa/Tripoli" }] }));
 jest.mock("expo-web-browser", () => ({ openBrowserAsync: jest.fn() }));
@@ -23,7 +26,7 @@ jest.mock("@expo/ui", () => {
 });
 jest.mock("@/features/auth/api", () => ({
   ...jest.requireActual("@/features/auth/api"),
-  useDeleteAccountMutation: () => [mockDeleteAccount],
+  useDeleteAccountMutation: () => [mockDeleteAccount, { isLoading: false }],
   useUpdateMeMutation: () => [mockUpdateMe],
 }));
 jest.mock("@/features/dashboard/api", () => ({
@@ -91,7 +94,7 @@ describe("ProfileScreen (E1, E3)", () => {
     await act(async () => {
       await alert.mock.calls[0][2]![1].onPress!();
     });
-    expect(alert).toHaveBeenLastCalledWith("Couldn't delete your account", expect.any(String));
+    expect(alert).toHaveBeenLastCalledWith("Couldn’t delete your account", expect.any(String));
     expect(store.getState().auth.status).toBe("signedIn");
   });
 });
@@ -104,7 +107,7 @@ describe("BudgetSheetScreen (E2)", () => {
     mockUpdateMe.mockResolvedValue({ data: user });
     await renderWithStore(<BudgetSheetScreen />);
 
-    expect(screen.getByLabelText("Monthly budget in LYD")).toHaveDisplayValue("1200");
+    expect(screen.getByLabelText("Monthly budget in LYD")).toHaveDisplayValue("1,200");
     expect(screen.getByRole("radio", { name: "1,200 LYD" })).toBeSelected();
 
     await fireEvent.press(screen.getByRole("radio", { name: "1,500 LYD" }));

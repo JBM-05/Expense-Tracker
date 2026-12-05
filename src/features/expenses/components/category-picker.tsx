@@ -10,7 +10,7 @@ import { CATEGORIES, CATEGORY_META, type Category } from "../model/categories";
 export function CategoryPicker({ value, onChange }: { value: Category; onChange: (category: Category) => void }) {
   const { spacing } = useTheme();
   return (
-    <View style={{ gap: spacing.sm }}>
+    <View style={{ gap: spacing.lg }}>
       <Text variant="callout" color="textMuted" accessibilityRole="header">
         Category
       </Text>

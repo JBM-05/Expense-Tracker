@@ -1,5 +1,5 @@
 import { Switch as NativeSwitch, Host } from "@expo/ui";
-import { Children, Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Platform, Pressable, StyleSheet, View } from "react-native";
 
 import { useTheme } from "@/theme/use-theme";
@@ -8,27 +8,16 @@ import { Icon } from "./icon";
 import type { IconName } from "./icons";
 import { Text } from "./text";
 
-/** White card that groups rows with hairline dividers (Figma Profile and Reports settings). */
+/** White card that groups rows (Figma Profile and Reports settings). Figma has no dividers between rows. */
 export function RowGroup({ children }: { children: ReactNode }) {
   const { colors, radius } = useTheme();
-  const items = Children.toArray(children).filter(Boolean);
-  return (
-    <View style={[styles.group, { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.lg }]}>
-      {items.map((child, index) => (
-        <Fragment key={index}>
-          {index > 0 ? <View style={[styles.divider, { backgroundColor: colors.border }]} /> : null}
-          {child}
-        </Fragment>
-      ))}
-    </View>
-  );
+  return <View style={[styles.group, { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.lg }]}>{children}</View>;
 }
 
 /** Small uppercase heading above a RowGroup ("ACCOUNT", "SETTINGS"). */
 export function SectionLabel({ children }: { children: string }) {
-  const { spacing } = useTheme();
   return (
-    <Text variant="label" color="textMuted" accessibilityRole="header" style={{ textTransform: "uppercase", marginTop: spacing.sm }}>
+    <Text variant="label" color="textMuted" accessibilityRole="header" style={styles.uppercase}>
       {children}
     </Text>
   );
@@ -63,8 +52,9 @@ function RowContent({ icon, label, value, tone = "default", trailing }: RowBaseP
 /**
  * Figma List Row: icon, label, optional value and a chevron. Opens another screen or sheet.
  * Without onPress it is a read-only row with no chevron, so it never looks tappable when it is not.
+ * `appearance="settings"` is the Figma Settings Row (56 high, no chevron) used in Quick settings.
  */
-export function ListRow({ onPress, ...props }: RowBaseProps & { onPress?: () => void }) {
+export function ListRow({ onPress, appearance = "list", ...props }: RowBaseProps & { onPress?: () => void; appearance?: "list" | "settings" }) {
   const { colors, spacing } = useTheme();
   if (!onPress) {
     return (
@@ -85,11 +75,13 @@ export function ListRow({ onPress, ...props }: RowBaseProps & { onPress?: () => 
       android_ripple={{ color: colors.border }}
       style={({ pressed }) => [
         styles.row,
-        { gap: spacing.md, paddingLeft: spacing.lg, paddingRight: spacing.md, minHeight: 52 },
+        appearance === "settings"
+          ? { gap: spacing.md, paddingHorizontal: spacing.lg, minHeight: 56 }
+          : { gap: spacing.md, paddingLeft: spacing.lg, paddingRight: spacing.md, minHeight: 52 },
         pressed && Platform.OS === "ios" && { backgroundColor: colors.surfaceSubtle },
       ]}
     >
-      <RowContent {...props} trailing={<Icon name="chevronRight" color={colors.textMuted} size={20} />} />
+      <RowContent {...props} trailing={appearance === "settings" ? null : <Icon name="chevronRight" color={colors.textMuted} size={20} />} />
     </Pressable>
   );
 }
@@ -129,8 +121,8 @@ export function ToggleRow({ checked: on, onCheckedChange: onValueChange, disable
 }
 
 const styles = StyleSheet.create({
-  group: { borderWidth: StyleSheet.hairlineWidth, overflow: "hidden" },
-  divider: { height: StyleSheet.hairlineWidth, marginLeft: 50 },
-  row: { flexDirection: "row", alignItems: "center", paddingVertical: 10 },
+  group: { borderWidth: 1, overflow: "hidden" },
+  row: { flexDirection: "row", alignItems: "center", paddingVertical: 12 },
+  uppercase: { textTransform: "uppercase" },
   label: { flex: 1 },
 });

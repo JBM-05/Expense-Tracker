@@ -40,11 +40,10 @@ export function Chip({ label, selected, onPress, role = "checkbox" }: ChipProps)
         },
       ]}
     >
-      {selected && role !== "button" ? <Icon name="checkCircle" color={colors.onPrimary} size={16} /> : null}
+      {selected ? <Icon name="checkCircle" color={colors.onPrimary} size={16} /> : null}
       <Text variant="callout" style={{ color: selected ? colors.onPrimary : colors.text }}>
         {label}
       </Text>
-      {role === "button" ? <Icon name="chevronDown" color={selected ? colors.onPrimary : colors.text} size={16} /> : null}
     </Pressable>
   );
 }

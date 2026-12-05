@@ -5,7 +5,6 @@ import { ActivityIndicator, Platform, Pressable, StyleSheet, View } from "react-
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Icon } from "@/components/ui/icon";
 import { Screen } from "@/components/ui/screen";
 import { Text } from "@/components/ui/text";
 import { selectCurrentUser } from "@/features/auth/model/auth-slice";
@@ -45,7 +44,7 @@ export function ReportsScreen({ settings }: { settings?: ReactNode }) {
       return (
         <EmptyState
           icon="wifiOff"
-          title="Couldn't load your report"
+          title="Couldn’t load your report"
           message={describeRequestError(summary.error)}
           action={<Button title="Try again" variant="secondary" onPress={() => summary.refetch()} />}
         />
@@ -85,7 +84,6 @@ export function ReportsScreen({ settings }: { settings?: ReactNode }) {
                 <Text variant="label" color="textMuted">
                   {`${share.percent}%`}
                 </Text>
-                <Icon name="chevronRight" color={colors.textMuted} size={14} />
               </Pressable>
             ))}
           </View>

@@ -85,6 +85,6 @@ describe("useDeleteExpenseWithUndo", () => {
       jest.advanceTimersByTime(5_000);
     });
     expect(ids({ month })).toEqual(["e1", "e2"]);
-    expect(await screen.findByText("Couldn't delete the expense. Check your connection and try again.")).toBeOnTheScreen();
+    expect(await screen.findByText("Couldn’t delete the expense. Check your connection and try again.")).toBeOnTheScreen();
   });
 });

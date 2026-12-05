@@ -1,4 +1,4 @@
-import { forwardRef } from "react";
+import { forwardRef, useState } from "react";
 import { StyleSheet, TextInput, View, type TextInputProps } from "react-native";
 
 import { useTheme } from "@/theme/use-theme";
@@ -11,9 +11,15 @@ export type TextFieldProps = TextInputProps & {
   error?: string;
 };
 
-/** Labelled input (Figma Text Field). The error is announced and shown with an icon and text, not by color alone. */
-export const TextField = forwardRef<TextInput, TextFieldProps>(function TextField({ label, error, style, ...rest }, ref) {
+/**
+ * Labelled input (Figma Text Field). A 2 px border/focus outline shows focus. The error is
+ * announced and shown with an icon and text, not by color alone.
+ */
+export const TextField = forwardRef<TextInput, TextFieldProps>(function TextField({ label, error, style, onFocus, onBlur, ...rest }, ref) {
   const { colors, radius, spacing, typography, minTouchTarget } = useTheme();
+  const [focused, setFocused] = useState(false);
+  // Thicker outlines take their extra width from the padding, so the text never moves.
+  const borderWidth = error || focused ? 2 : 1;
 
   return (
     <View style={{ gap: spacing.sm }}>
@@ -31,15 +37,23 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
             minHeight: Math.max(52, minTouchTarget),
             color: colors.text,
             backgroundColor: colors.surface,
-            borderColor: error ? colors.danger : colors.borderInput,
-            borderWidth: error ? 2 : StyleSheet.hairlineWidth * 2,
+            borderColor: error ? colors.danger : focused ? colors.borderFocus : colors.borderInput,
+            borderWidth,
             borderRadius: radius.md,
-            paddingHorizontal: spacing.lg,
-            paddingVertical: spacing.md,
+            paddingHorizontal: spacing.lg - (borderWidth - 1),
+            paddingVertical: spacing.md - (borderWidth - 1),
           },
           style,
         ]}
         {...rest}
+        onFocus={(event) => {
+          setFocused(true);
+          onFocus?.(event);
+        }}
+        onBlur={(event) => {
+          setFocused(false);
+          onBlur?.(event);
+        }}
       />
       {error ? (
         <View style={[styles.errorRow, { gap: 6 }]} accessibilityRole="alert" accessibilityLiveRegion="polite" accessible accessibilityLabel={`Error: ${error}`}>

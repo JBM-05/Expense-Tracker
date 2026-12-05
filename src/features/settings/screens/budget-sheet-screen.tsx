@@ -83,7 +83,7 @@ function BudgetForm({ month, initialMinor }: { month: string; initialMinor: numb
 
   return (
     <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={{ gap: 14, paddingHorizontal: spacing.xl, paddingTop: spacing.sm, paddingBottom: spacing.lg }}>
-      {requestError ? <Banner tone="danger" title="Couldn't save your budget" message={requestError} /> : null}
+      {requestError ? <Banner tone="danger" title="Couldn’t save your budget" message={requestError} /> : null}
       <AmountCard
         value={text}
         onChangeText={(next) => {

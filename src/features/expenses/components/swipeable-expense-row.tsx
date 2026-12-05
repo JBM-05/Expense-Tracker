@@ -14,10 +14,10 @@ const ACTION_WIDTH = 88;
  * same Delete is offered as a screen-reader action and on the detail screen.
  */
 export function SwipeableExpenseRow({ onDelete, ...row }: Omit<ExpenseRowProps, "accessibilityActions" | "onAccessibilityAction"> & { onDelete: () => void }) {
-  const { colors, dark } = useTheme();
+  const { colors } = useTheme();
   const swipeable = useRef<SwipeableMethods>(null);
-  // Light red text on the dark-mode red would fail contrast, so the label flips to the dark background colour.
-  const foreground = dark ? colors.background : "#FFFFFF";
+  // Figma action/danger with white text in both modes.
+  const foreground = colors.onDangerAction;
 
   return (
     <Swipeable
@@ -34,7 +34,7 @@ export function SwipeableExpenseRow({ onDelete, ...row }: Omit<ExpenseRowProps, 
             swipeable.current?.close();
             onDelete();
           }}
-          style={[styles.action, { backgroundColor: colors.danger }]}
+          style={[styles.action, { backgroundColor: colors.dangerAction }]}
         >
           <Icon name="trash" color={foreground} size={20} />
           <Text variant="label" style={{ color: foreground }}>
@@ -51,5 +51,5 @@ export function SwipeableExpenseRow({ onDelete, ...row }: Omit<ExpenseRowProps, 
 }
 
 const styles = StyleSheet.create({
-  action: { width: ACTION_WIDTH, alignItems: "center", justifyContent: "center", gap: 4 },
+  action: { width: ACTION_WIDTH, alignItems: "center", justifyContent: "center", gap: 2 },
 });

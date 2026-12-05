@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { EmptyState } from "@/components/ui/empty-state";
 import { IconButton } from "@/components/ui/icon-button";
+import type { ExpenseSort } from "@/store/ui-slice";
 import { SearchField } from "@/components/ui/search-field";
 import { Text } from "@/components/ui/text";
 import { selectCurrentUser } from "@/features/auth/model/auth-slice";
@@ -25,7 +26,9 @@ import { useDeleteExpenseWithUndo } from "../hooks/use-delete-expense";
 import { CATEGORIES, CATEGORY_META } from "../model/categories";
 import { buildExpenseList, rangeLabel, type ExpenseListItem } from "../model/expense-list";
 
-/** Figma C1 Expenses list, with C3 (no results), C6 (empty) and the load-error state. */
+const SORT_LABELS: Record<ExpenseSort, string> = { newest: "Newest first", oldest: "Oldest first", amount: "By amount" };
+
+/** Figma C1 Expenses list, with C3 (no results), C6 (empty) and the load-error state (F4). */
 export function ExpensesScreen() {
   const router = useRouter();
   const dispatch = useAppDispatch();
@@ -58,10 +61,15 @@ export function ExpensesScreen() {
 
   const { items, stickyHeaderIndices } = buildExpenseList(query.data?.items ?? [], { sort: filters.sort, now, timeZone, currency });
 
-  const activeFilters = (filters.categories.length > 0 ? 1 : 0) + (filters.sort !== "newest" ? 1 : 0) + (month !== currentMonth ? 1 : 0);
   const filtered = search.length > 0 || filters.categories.length > 0;
   // C6: a new month with nothing logged shows only the invitation to add the first expense.
   const firstRun = query.data?.items.length === 0 && !filtered && month === currentMonth;
+  // F4: a failed first load shows only the title and the error.
+  const loadFailed = !!query.error && !query.data;
+  // C3: while searching, the title, the search field and the results are all that show.
+  const searching = filters.search.length > 0;
+  // The range chip opens the filter sheet. A non-default sort is written into its label, so it is never shown by colour alone.
+  const rangeChipLabel = filters.sort === "newest" ? rangeLabel(month, currentMonth) : `${rangeLabel(month, currentMonth)} · ${SORT_LABELS[filters.sort]}`;
 
   const toggleCategory = (category: (typeof CATEGORIES)[number]) =>
     dispatch(
@@ -73,9 +81,9 @@ export function ExpensesScreen() {
   const renderItem = ({ item }: { item: ExpenseListItem }) => {
     if (item.type === "header") {
       return (
-        <View accessible accessibilityRole="header" accessibilityLabel={item.accessibilityLabel} style={[styles.sectionHeader, { backgroundColor: colors.background, paddingHorizontal: spacing.xl, paddingTop: spacing.md, paddingBottom: spacing.sm }]}>
+        <View accessible accessibilityRole="header" accessibilityLabel={item.accessibilityLabel} style={[styles.sectionHeader, { backgroundColor: colors.background, paddingHorizontal: spacing.xl, paddingVertical: spacing.sm }]}>
           <Text variant="label" color="textMuted" style={styles.uppercase}>
-            {`${item.label} · ${item.total}`}
+            {item.total ? `${item.label} · ${item.total}` : item.label}
           </Text>
         </View>
       );
@@ -89,11 +97,10 @@ export function ExpensesScreen() {
         style={[
           styles.cardRow,
           { backgroundColor: colors.surface, borderColor: colors.border, marginHorizontal: spacing.xl },
-          first && { borderTopWidth: StyleSheet.hairlineWidth, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg },
-          last && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomLeftRadius: radius.lg, borderBottomRightRadius: radius.lg, marginBottom: spacing.sm },
+          first && { borderTopWidth: 1, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg },
+          last && { borderBottomWidth: 1, borderBottomLeftRadius: radius.lg, borderBottomRightRadius: radius.lg, marginBottom: spacing.sm },
         ]}
       >
-        {first ? null : <View style={[styles.divider, { backgroundColor: colors.border }]} />}
         <SwipeableExpenseRow
           {...row}
           iconColor={categoryColors[expense.category]}
@@ -109,7 +116,7 @@ export function ExpensesScreen() {
     if (query.error && !query.data) {
       return (
         <EmptyState
-          large
+          size="screen"
           tone="neutral"
           icon="wifiOff"
           title="Couldn’t load your expenses"
@@ -121,7 +128,7 @@ export function ExpensesScreen() {
     if (search) {
       return (
         <EmptyState
-          large
+          size="screen"
           icon="search"
           title={`No results for “${search}”`}
           message="Check the spelling, or search by category, note or amount (e.g. “Food” or “18.50”)."
@@ -132,7 +139,7 @@ export function ExpensesScreen() {
     if (filters.categories.length > 0) {
       return (
         <EmptyState
-          large
+          size="screen"
           icon="sliders"
           title="No matching expenses"
           message={`Nothing in ${filters.categories.map((category) => CATEGORY_META[category].label).join(", ")} for ${rangeLabel(month, currentMonth).toLowerCase()}.`}
@@ -143,7 +150,7 @@ export function ExpensesScreen() {
     if (month !== currentMonth) {
       return (
         <EmptyState
-          large
+          size="screen"
           icon="calendar"
           title={`No expenses in ${monthName(month)}`}
           message="Nothing was logged that month."
@@ -153,7 +160,7 @@ export function ExpensesScreen() {
     }
     return (
       <EmptyState
-        large
+        size="hero"
         icon="receipt"
         title="No expenses yet"
         message="Log your first one – it takes about 5 seconds. Your dashboard fills in as you go."
@@ -164,35 +171,30 @@ export function ExpensesScreen() {
 
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={[styles.fill, { backgroundColor: colors.background }]}>
-      <View style={{ gap: spacing.lg, paddingHorizontal: spacing.xl, paddingTop: spacing.sm }}>
-        <View style={styles.titleRow}>
-          <Text variant="title" accessibilityRole="header" style={styles.fill}>
-            Expenses
-          </Text>
-          <IconButton icon="plus" appearance="filled" accessibilityLabel="Add expense" onPress={() => router.push("/expense/new")} />
-        </View>
-        {firstRun ? null : (
-          <View style={[styles.titleRow, { gap: spacing.sm }]}>
-            <View style={styles.fill}>
-              <SearchField value={filters.search} onChangeText={(text) => dispatch(filtersChanged({ search: text }))} placeholder="Search expenses" />
-            </View>
-            <IconButton
-              icon="sliders"
-              accessibilityLabel={activeFilters > 0 ? `Filter and sort, ${activeFilters} active` : "Filter and sort"}
-              color={activeFilters > 0 ? colors.primaryText : colors.text}
-              onPress={() => router.push("/expense-filter")}
-            />
-          </View>
-        )}
-      </View>
+      {/* C6 keeps only the empty state with its one primary action, so there is no title or "+" either. */}
       {firstRun ? null : (
+        <View style={{ gap: spacing.lg, paddingHorizontal: spacing.xl, paddingTop: spacing.sm }}>
+          <View style={styles.titleRow}>
+            <Text variant="title" accessibilityRole="header" style={styles.fill}>
+              Expenses
+            </Text>
+            {searching || loadFailed ? null : (
+              <IconButton icon="plus" appearance="filled" accessibilityLabel="Add expense" onPress={() => router.push("/expense/new")} />
+            )}
+          </View>
+          {loadFailed ? null : (
+            <SearchField value={filters.search} onChangeText={(text) => dispatch(filtersChanged({ search: text }))} placeholder="Search expenses" />
+          )}
+        </View>
+      )}
+      {firstRun || loadFailed || searching ? null : (
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           style={styles.chips}
-          contentContainerStyle={{ gap: spacing.sm, paddingHorizontal: spacing.xl, paddingVertical: spacing.md }}
+          contentContainerStyle={{ gap: spacing.sm, paddingHorizontal: spacing.xl, paddingTop: spacing.lg, paddingBottom: spacing.sm }}
         >
-          <Chip role="button" label={rangeLabel(month, currentMonth)} selected onPress={() => router.push("/expense-filter")} />
+          <Chip role="button" label={rangeChipLabel} selected onPress={() => router.push("/expense-filter")} />
           {CATEGORIES.map((category) => (
             <Chip key={category} label={CATEGORY_META[category].label} selected={filters.categories.includes(category)} onPress={() => toggleCategory(category)} />
           ))}
@@ -231,6 +233,5 @@ const styles = StyleSheet.create({
   center: { alignSelf: "center" },
   uppercase: { textTransform: "uppercase" },
   sectionHeader: { flexDirection: "row" },
-  cardRow: { borderLeftWidth: StyleSheet.hairlineWidth, borderRightWidth: StyleSheet.hairlineWidth, overflow: "hidden" },
-  divider: { height: StyleSheet.hairlineWidth, marginLeft: 68 },
+  cardRow: { borderLeftWidth: 1, borderRightWidth: 1, overflow: "hidden" },
 });

@@ -19,7 +19,7 @@ export function apiErrorCode(error: RequestError): string | undefined {
 
 /** A short, user-facing explanation. Never includes tokens, URLs or raw server output. */
 export function describeRequestError(error: RequestError): string {
-  if (isNetworkError(error)) return "Couldn't reach PocketWise. Check your connection and try again.";
+  if (isNetworkError(error)) return "Couldn’t reach PocketWise. Check your connection and try again.";
   if (error && "status" in error && typeof error.status === "number") {
     const parsed = ApiErrorSchema.safeParse(error.data);
     if (parsed.success) return parsed.data.error.message;

@@ -6,6 +6,22 @@ import { useTheme } from "@/theme/use-theme";
 import { Icon } from "./icon";
 import { Text } from "./text";
 
+/**
+ * Amount-field text with thousands separators for display: "1200" → "1,200",
+ * "12500.5" → "12,500.5". Only the digits before the decimal point are grouped;
+ * ungroupAmountInput turns it back into what parseAmountInput expects.
+ */
+export function groupAmountInput(text: string): string {
+  const [whole, ...rest] = text.split(".");
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return rest.length > 0 ? `${grouped}.${rest.join(".")}` : grouped;
+}
+
+/** Removes the separators added by groupAmountInput. */
+export function ungroupAmountInput(text: string): string {
+  return text.replace(/,/g, "");
+}
+
 type AmountCardProps = {
   value: string;
   onChangeText: (text: string) => void;
@@ -34,7 +50,7 @@ export function AmountCard({ value, onChangeText, currency, accessibilityLabel, 
         onPress={() => input.current?.focus()}
         style={[
           styles.card,
-          { backgroundColor: fill === "surface" ? colors.surface : colors.background, borderColor: error ? colors.danger : colors.primary, borderRadius: radius.lg },
+          { backgroundColor: fill === "surface" ? colors.surface : colors.background, borderColor: error ? colors.danger : colors.borderFocus, borderRadius: radius.lg },
         ]}
       >
         {label ? (
@@ -45,13 +61,14 @@ export function AmountCard({ value, onChangeText, currency, accessibilityLabel, 
         <View style={styles.row}>
           <TextInput
             ref={input}
-            value={value}
-            onChangeText={onChangeText}
+            // Shown with thousands separators (Figma "1,200 LYD"); the parent keeps the plain digits.
+            value={groupAmountInput(value)}
+            onChangeText={(text) => onChangeText(ungroupAmountInput(text))}
             accessibilityLabel={accessibilityLabel}
             accessibilityHint={error ?? undefined}
             keyboardType="decimal-pad"
             returnKeyType="done"
-            maxLength={9}
+            maxLength={12}
             selectTextOnFocus
             style={[typography.amount, styles.input, { color: colors.text }]}
           />
@@ -66,7 +83,7 @@ export function AmountCard({ value, onChangeText, currency, accessibilityLabel, 
         ) : null}
       </Pressable>
       {error ? (
-        <View style={styles.errorRow} accessible accessibilityRole="alert" accessibilityLabel={`Error: ${error}`}>
+        <View style={styles.errorRow} accessible accessibilityRole="alert" accessibilityLiveRegion="polite" accessibilityLabel={`Error: ${error}`}>
           <Icon name="alertCircle" color={colors.danger} size={16} />
           <Text variant="footnote" color="danger">
             {error}
@@ -78,7 +95,7 @@ export function AmountCard({ value, onChangeText, currency, accessibilityLabel, 
 }
 
 const styles = StyleSheet.create({
-  card: { borderWidth: 2, alignItems: "center", gap: 4, paddingHorizontal: 16, paddingVertical: 16 },
+  card: { borderWidth: 2, alignItems: "center", gap: 4, paddingHorizontal: 16, paddingVertical: 20 },
   row: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   input: { minWidth: 60, padding: 0, textAlign: "right" },
   errorRow: { flexDirection: "row", alignItems: "center", gap: 6 },

@@ -39,7 +39,7 @@ describe("SignInScreen", () => {
     await submitLogin();
 
     expect(await screen.findByLabelText(`Error: ${message}`)).toBeOnTheScreen();
-    expect(screen.queryByText("Couldn't log in")).toBeNull();
+    expect(screen.queryByText("Couldn’t log in")).toBeNull();
     expect(mockLogin).toHaveBeenCalledWith({ email: "jamal@university.edu", password: "wrong-password1" });
   });
 
@@ -48,8 +48,8 @@ describe("SignInScreen", () => {
     await renderWithStore(<SignInScreen />);
     await submitLogin();
 
-    expect(await screen.findByText("Couldn't log in")).toBeOnTheScreen();
-    expect(screen.getByText("Couldn't reach PocketWise. Check your connection and try again.")).toBeOnTheScreen();
+    expect(await screen.findByText("Couldn’t log in")).toBeOnTheScreen();
+    expect(screen.getByText("Couldn’t reach PocketWise. Check your connection and try again.")).toBeOnTheScreen();
   });
 
   it("hides the biometric button until biometric unlock is turned on", async () => {

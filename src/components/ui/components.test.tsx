@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { Text as RNText } from "react-native";
 
+import { groupAmountInput, ungroupAmountInput } from "./amount-card";
 import { Banner } from "./banner";
 import { Checklist } from "./checklist";
 import { Chip } from "./chip";
@@ -104,5 +105,20 @@ describe("Snackbar", () => {
     });
     expect(onDismiss).toHaveBeenCalledTimes(1);
     expect(screen.queryByText("Expense saved")).toBeNull();
+  });
+});
+
+describe("groupAmountInput / ungroupAmountInput", () => {
+  it("groups the whole part only", () => {
+    expect(groupAmountInput("1200")).toBe("1,200");
+    expect(groupAmountInput("1234567.5")).toBe("1,234,567.5");
+    expect(groupAmountInput("800")).toBe("800");
+    expect(groupAmountInput("")).toBe("");
+    expect(groupAmountInput("12.")).toBe("12.");
+  });
+
+  it("round-trips through ungroup", () => {
+    expect(ungroupAmountInput(groupAmountInput("1234567.50"))).toBe("1234567.50");
+    expect(ungroupAmountInput("1,2000")).toBe("12000");
   });
 });

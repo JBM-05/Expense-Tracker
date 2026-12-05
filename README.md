@@ -35,7 +35,7 @@ This repository holds the mobile app. All 32 Figma screens are built and run on 
 | API client: timeouts, session refresh, response checks | Done |
 | Local SQLite database (offline queue and cache tables) | Done |
 | Money and month/time-zone helpers, with tests | Done |
-| Offline sync, receipt camera, biometric lock, notifications (F3) | Sprint 4 (switches and screens are in place; the native parts are not) |
+| Offline sync, receipt camera, biometric lock, scheduled notifications (F3) | Sprint 4 (switches and screens are in place, and the notification permission is requested; the rest of the native parts are not) |
 | Edit profile, change password, CSV export | No Figma screens yet; the rows show a "coming soon" message |
 | App identifiers (iOS bundle ID, Android package name) | Not chosen yet; needed before the first store build |
 | Express + MongoDB API | Planned (separate package from Sprint 2) |
@@ -228,5 +228,6 @@ Before a release, also check on both platforms: VoiceOver and TalkBack, the larg
 - Tokens are stored only in memory or in the Keychain/Keystore. After an iOS reinstall, old Keychain tokens are cleared.
 - Android backup is turned off for app data.
 - Permissions are requested only when a feature needs them, and the app keeps working if the user says no.
+- **Notifications:** the system prompt appears only when the user taps "Turn on notifications" (onboarding) or turns on Budget alerts or Daily reminder. Notifications are local only; no push token is created and nothing is sent to a server. `expo-notifications` adds `POST_NOTIFICATIONS` (Android 13+) and `RECEIVE_BOOT_COMPLETED` (to keep scheduled reminders after a restart) to the Android manifest. On iOS its config plugin also adds the `aps-environment` push entitlement; check the provisioning profile, and list "no data collected" for notifications in App Store Connect and the Play Data safety form.
 
 The full checklist, mapped to the OWASP mobile security standard (MASVS), is in [docs/architecture.md § 6](docs/architecture.md#6-security-and-privacy-owasp-masvs-v2-l1-equivalent).

@@ -62,7 +62,7 @@ export function OnboardingBudgetScreen() {
         Set your monthly budget
       </Text>
       <Text color="textMuted">How much can you spend this month, after rent? You can change it any time.</Text>
-      {requestError ? <Banner tone="danger" title="Couldn't save your budget" message={requestError} /> : null}
+      {requestError ? <Banner tone="danger" title="Couldn’t save your budget" message={requestError} /> : null}
 
       <AmountCard
         value={text}

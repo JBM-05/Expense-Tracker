@@ -8,7 +8,7 @@ export type TextProps = RNTextProps & {
   color?: keyof ColorTokens;
 };
 
-const HEADING_VARIANTS: readonly TypographyVariant[] = ["largeTitle", "title", "title2"];
+const HEADING_VARIANTS: readonly TypographyVariant[] = ["title"];
 
 /** Themed text. Font scaling stays on so Dynamic Type / font size settings apply. */
 export function Text({ variant = "body", color = "text", style, ...rest }: TextProps) {

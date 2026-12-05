@@ -18,7 +18,7 @@ export function WelcomeScreen() {
     <Screen edges={["top", "bottom", "left", "right"]} contentStyle={{ paddingHorizontal: spacing.xl, paddingTop: 56, gap: 20 }}>
       <BrandMark />
       <Text variant="title" accessibilityRole="header">
-        Know what you have left – every day.
+        Know what you have left – every day.
       </Text>
       <Text color="textMuted">
         PocketWise is a simple budget for students. Log spending in seconds and stay on track until the end of the month.

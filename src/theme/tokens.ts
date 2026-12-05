@@ -12,6 +12,7 @@ type CategoryKey = "food" | "transport" | "books" | "fun" | "bills" | "other";
 const palette = {
   teal950: "#042F2E",
   teal700: "#0F766E",
+  teal600: "#0D9488",
   teal400: "#2DD4BF",
   teal300: "#5EEAD4",
   teal50: "#F0FDFA",
@@ -28,14 +29,14 @@ const palette = {
   white: "#FFFFFF",
   amber950: "#451A03",
   amber700: "#B45309",
-  amber400: "#FBBF24",
+  amber300: "#FCD34D",
   amber100: "#FEF3C7",
   red950: "#450A0A",
   red700: "#B91C1C",
-  red400: "#F87171",
+  red300: "#FCA5A5",
   red100: "#FEE2E2",
   green700: "#15803D",
-  green400: "#4ADE80",
+  green300: "#86EFAC",
 } as const;
 
 export type ColorTokens = {
@@ -63,12 +64,18 @@ export type ColorTokens = {
   borderStrong: string;
   /** Text field outline. Darker than Figma's border/default so the field edge meets 3:1 (WCAG 1.4.11). */
   borderInput: string;
+  /** border/focus: 2 px outline of the focused field. */
+  borderFocus: string;
   /** Early warning (80% of budget). Always pair with an icon and text. */
   warning: string;
   warningSurface: string;
   /** Over budget or destructive actions only. Always pair with an icon and text. */
   danger: string;
   dangerSurface: string;
+  /** action/danger: fill behind white text (over-budget card, swipe Delete). Same in both modes. */
+  dangerAction: string;
+  /** Text and icons on dangerAction. */
+  onDangerAction: string;
   /** Met password rules. Always pair with an icon. */
   success: string;
   /** Dim layer behind sheets and dialogs. */
@@ -88,10 +95,13 @@ export const lightColors: ColorTokens = {
   border: palette.slate200,
   borderStrong: palette.slate400,
   borderInput: palette.slate500,
+  borderFocus: palette.teal600,
   warning: palette.amber700,
   warningSurface: palette.amber100,
   danger: palette.red700,
   dangerSurface: palette.red100,
+  dangerAction: palette.red700, // 6.5:1 with white text
+  onDangerAction: palette.white,
   success: palette.green700,
   scrim: "rgba(15, 23, 42, 0.4)",
 };
@@ -109,20 +119,23 @@ export const darkColors: ColorTokens = {
   border: palette.slate700,
   borderStrong: palette.slate500,
   borderInput: palette.slate500,
-  warning: palette.amber400,
+  borderFocus: palette.teal300,
+  warning: palette.amber300,
   warningSurface: palette.amber950,
-  danger: palette.red400,
+  danger: palette.red300,
   dangerSurface: palette.red950,
-  success: palette.green400,
+  dangerAction: palette.red700,
+  onDangerAction: palette.white,
+  success: palette.green300,
   scrim: "rgba(2, 6, 23, 0.6)",
 };
 
 /**
- * Category colours (Figma category/*). They fill the circle behind a white
- * category icon; the category name next to it carries the meaning.
+ * Category colours (Figma category/*). They fill the circle behind the
+ * category icon (text/on-brand: white in light, teal950 in dark); the category name next to it carries the meaning.
  */
 export const lightCategoryColors: Record<CategoryKey, string> = {
-  food: "#0D9488",
+  food: palette.teal600,
   transport: "#6366F1",
   books: "#F97316",
   fun: "#DB2777",
@@ -133,6 +146,7 @@ export const lightCategoryColors: Record<CategoryKey, string> = {
 export const darkCategoryColors: Record<CategoryKey, string> = {
   ...lightCategoryColors,
   food: palette.teal400,
+  other: palette.slate400,
 };
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
@@ -146,10 +160,8 @@ export const radius = { sm: 8, md: 12, lg: 16, xl: 24, pill: 999 } as const;
 export const typography = {
   /** Display/Amount */
   amount: { fontSize: 40, lineHeight: 48, fontWeight: "700" },
-  largeTitle: { fontSize: 34, lineHeight: 41, fontWeight: "700" },
   /** Title/Large */
   title: { fontSize: 28, lineHeight: 34, fontWeight: "700" },
-  title2: { fontSize: 22, lineHeight: 28, fontWeight: "700" },
   /** Title/Medium */
   title3: { fontSize: 20, lineHeight: 26, fontWeight: "600" },
   /** Headline */

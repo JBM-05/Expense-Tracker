@@ -12,7 +12,7 @@ export function QuickSettings() {
     <>
       <SectionLabel>Settings</SectionLabel>
       <RowGroup>
-        <BudgetRow />
+        <BudgetRow appearance="settings" />
         <ToggleRow icon="bell" label="Budget alerts (80%)" checked={prefs.budgetAlerts} onCheckedChange={(budgetAlerts) => change({ budgetAlerts })} />
         <ToggleRow
           icon="calendar"

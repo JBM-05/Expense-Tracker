@@ -33,7 +33,7 @@ export const AmountField = forwardRef<TextInput, AmountFieldProps>(function Amou
           {
             backgroundColor: colors.surface,
             borderColor: error ? colors.danger : colors.border,
-            borderWidth: error ? 2 : StyleSheet.hairlineWidth * 2,
+            borderWidth: error ? 2 : 1,
             borderRadius: radius.lg,
           },
         ]}
@@ -61,7 +61,7 @@ export const AmountField = forwardRef<TextInput, AmountFieldProps>(function Amou
         </View>
       </Pressable>
       {error ? (
-        <View style={[styles.error, { gap: 6 }]} accessible accessibilityRole="alert" accessibilityLabel={`Error: ${error}`}>
+        <View style={[styles.error, { gap: 6 }]} accessible accessibilityRole="alert" accessibilityLiveRegion="polite" accessibilityLabel={`Error: ${error}`}>
           <Icon name="alertCircle" color={colors.danger} size={16} />
           <Text variant="footnote" color="danger">
             {error}

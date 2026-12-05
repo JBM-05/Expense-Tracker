@@ -68,7 +68,7 @@ export function SignUpScreen() {
       <Text variant="title" accessibilityRole="header">
         Create your account
       </Text>
-      {formError ? <Banner tone="danger" title="Couldn't create your account" message={formError} /> : null}
+      {formError ? <Banner tone="danger" title="Couldn’t create your account" message={formError} /> : null}
       <Controller
         control={control}
         name="name"
@@ -114,7 +114,7 @@ export function SignUpScreen() {
           />
         )}
       />
-      <View style={{ gap: spacing.md }}>
+      <View style={{ gap: spacing.lg }}>
         <Controller
           control={control}
           name="password"
@@ -143,7 +143,7 @@ export function SignUpScreen() {
       <View style={styles.spacer} />
       {/* Terms and privacy pages are not published yet; link them here once their URLs exist. */}
       <Text variant="footnote" color="textMuted" style={styles.center}>
-        By continuing you agree to the PocketWise Terms of Use and Privacy Policy.
+        By continuing you agree to the Terms of Use and Privacy Policy.
       </Text>
       <Button title="Continue" onPress={onSubmit} loading={isLoading || formState.isSubmitting} />
     </Screen>

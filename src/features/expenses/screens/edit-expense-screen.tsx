@@ -26,7 +26,7 @@ export function EditExpenseScreen({ id }: { id: string }) {
     <Screen>
       <EmptyState
         icon="alertCircle"
-        title="Couldn't load this expense"
+        title="Couldn’t load this expense"
         message={describeRequestError(error)}
         action={<Button title="Try again" variant="secondary" onPress={refetch} />}
       />

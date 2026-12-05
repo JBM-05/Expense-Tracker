@@ -1,4 +1,5 @@
 import { Stack } from "expo-router";
+import { Platform } from "react-native";
 
 import { selectOnboardingPending } from "@/features/auth/model/auth-slice";
 import { useAppSelector } from "@/store/hooks";
@@ -14,7 +15,8 @@ export default function AppLayout() {
         headerShadowVisible: false,
         headerStyle: { backgroundColor: colors.background },
         headerTintColor: colors.primaryText,
-        headerTitleStyle: { color: colors.text },
+        // Figma F8: the Android top app bar title is Title/Medium at regular weight.
+        headerTitleStyle: Platform.OS === "android" ? { color: colors.text, fontWeight: "400" } : { color: colors.text },
         contentStyle: { backgroundColor: colors.background },
       }}
     >
@@ -34,7 +36,7 @@ export default function AppLayout() {
             headerShown: false,
             sheetGrabberVisible: true,
             sheetAllowedDetents: "fitToContents",
-            sheetCornerRadius: 24,
+            sheetCornerRadius: 16,
             contentStyle: { backgroundColor: colors.surface },
           }}
         />
@@ -45,7 +47,7 @@ export default function AppLayout() {
             headerShown: false,
             sheetGrabberVisible: true,
             sheetAllowedDetents: "fitToContents",
-            sheetCornerRadius: 24,
+            sheetCornerRadius: 16,
             contentStyle: { backgroundColor: colors.surface },
           }}
         />
