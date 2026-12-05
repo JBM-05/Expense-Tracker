@@ -2,7 +2,6 @@ import { DateTimePicker } from "@expo/ui/community/datetime-picker";
 import { useState } from "react";
 import { Platform, Pressable, StyleSheet, View } from "react-native";
 
-import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { formatDayAndTime } from "@/lib/date";
 import { useTheme } from "@/theme/use-theme";
@@ -40,14 +39,15 @@ export function DateField({ value, onChange, timeZone }: DateFieldProps) {
           {
             minHeight: Math.max(52, minTouchTarget),
             backgroundColor: colors.surface,
-            borderColor: open && Platform.OS === "ios" ? colors.primary : colors.borderInput,
+            // Figma border/focus while its picker is open; the extra width comes from the padding.
+            borderColor: open ? colors.borderFocus : colors.borderInput,
+            borderWidth: open ? 2 : 1,
             borderRadius: radius.md,
-            paddingHorizontal: spacing.lg,
+            paddingHorizontal: open ? spacing.lg - 1 : spacing.lg,
           },
         ]}
       >
         <Text style={styles.value}>{label}</Text>
-        <Icon name="calendar" color={colors.textMuted} size={20} />
       </Pressable>
 
       {Platform.OS === "ios" && open ? (
@@ -83,6 +83,6 @@ export function DateField({ value, onChange, timeZone }: DateFieldProps) {
 }
 
 const styles = StyleSheet.create({
-  field: { flexDirection: "row", alignItems: "center", borderWidth: 1 },
+  field: { flexDirection: "row", alignItems: "center" },
   value: { flex: 1 },
 });

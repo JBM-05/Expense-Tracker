@@ -34,7 +34,7 @@ export default function AppLayout() {
             headerShown: false,
             sheetGrabberVisible: true,
             sheetAllowedDetents: "fitToContents",
-            sheetCornerRadius: 24,
+            sheetCornerRadius: 16,
             contentStyle: { backgroundColor: colors.surface },
           }}
         />
@@ -45,7 +45,7 @@ export default function AppLayout() {
             headerShown: false,
             sheetGrabberVisible: true,
             sheetAllowedDetents: "fitToContents",
-            sheetCornerRadius: 24,
+            sheetCornerRadius: 16,
             contentStyle: { backgroundColor: colors.surface },
           }}
         />

@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
   preview: {
     flexDirection: "row",
     alignItems: "flex-start",
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
     paddingHorizontal: 14,
     paddingVertical: 12,
     boxShadow: "0px 4px 12px rgba(0, 0, 0, 0.08)",

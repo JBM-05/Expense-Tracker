@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "@/theme/use-theme";
 
 import { Icon } from "./icon";
+import { TAB_BAR_HEIGHT } from "./tab-label";
 import { Text } from "./text";
 
 export type SnackbarOptions = {
@@ -25,8 +26,8 @@ const SnackbarContext = createContext<SnackbarContextValue | null>(null);
 
 /** How long the snackbar stays (Figma: 5 s). Doubled when a screen reader is on. */
 const DURATION_MS = 5_000;
-/** Space kept for the tab bar so the snackbar sits just above it. */
-const TAB_BAR_CLEARANCE = 56;
+/** Space kept for the tab bar: the snackbar sits 16 above it (Figma B5). */
+const TAB_BAR_CLEARANCE = TAB_BAR_HEIGHT + 16;
 
 /**
  * Figma Snackbar: a short confirmation with an optional Undo, announced to
@@ -80,7 +81,7 @@ function SnackbarView({ options, onAction }: { options: SnackbarOptions; onActio
   const reduceMotion = useReducedMotion();
 
   return (
-    <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, styles.overlay, { paddingBottom: insets.bottom + TAB_BAR_CLEARANCE, paddingHorizontal: spacing.lg }]}>
+    <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, styles.overlay, { paddingBottom: insets.bottom + TAB_BAR_CLEARANCE, paddingHorizontal: spacing.xl }]}>
       <Animated.View
         entering={reduceMotion ? undefined : FadeInDown.duration(180)}
         exiting={reduceMotion ? undefined : FadeOutDown.duration(150)}

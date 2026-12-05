@@ -92,8 +92,8 @@ export function ReceiptTile({ state, onTakePhoto, onChooseFromLibrary, onRemove 
 
 const styles = StyleSheet.create({
   add: { flexDirection: "row", alignItems: "center", borderWidth: 1, borderStyle: "dashed", paddingHorizontal: 16, paddingVertical: 14 },
-  thumbnailCard: { flexDirection: "row", alignItems: "center", borderWidth: StyleSheet.hairlineWidth * 2, padding: 12 },
-  paper: { width: 64, height: 84, borderRadius: 6, borderWidth: StyleSheet.hairlineWidth * 2, paddingTop: 12, paddingLeft: 9, gap: 7 },
+  thumbnailCard: { flexDirection: "row", alignItems: "center", borderWidth: 1, padding: 12 },
+  paper: { width: 64, height: 84, borderRadius: 6, borderWidth: 1, paddingTop: 12, paddingLeft: 9, gap: 7 },
   line: { height: 3, borderRadius: 2 },
   info: { flex: 1, gap: 2 },
   actions: { flexDirection: "row" },

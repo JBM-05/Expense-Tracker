@@ -34,7 +34,7 @@ export function AmountCard({ value, onChangeText, currency, accessibilityLabel, 
         onPress={() => input.current?.focus()}
         style={[
           styles.card,
-          { backgroundColor: fill === "surface" ? colors.surface : colors.background, borderColor: error ? colors.danger : colors.primary, borderRadius: radius.lg },
+          { backgroundColor: fill === "surface" ? colors.surface : colors.background, borderColor: error ? colors.danger : colors.borderFocus, borderRadius: radius.lg },
         ]}
       >
         {label ? (
@@ -66,7 +66,7 @@ export function AmountCard({ value, onChangeText, currency, accessibilityLabel, 
         ) : null}
       </Pressable>
       {error ? (
-        <View style={styles.errorRow} accessible accessibilityRole="alert" accessibilityLabel={`Error: ${error}`}>
+        <View style={styles.errorRow} accessible accessibilityRole="alert" accessibilityLiveRegion="polite" accessibilityLabel={`Error: ${error}`}>
           <Icon name="alertCircle" color={colors.danger} size={16} />
           <Text variant="footnote" color="danger">
             {error}
@@ -78,7 +78,7 @@ export function AmountCard({ value, onChangeText, currency, accessibilityLabel, 
 }
 
 const styles = StyleSheet.create({
-  card: { borderWidth: 2, alignItems: "center", gap: 4, paddingHorizontal: 16, paddingVertical: 16 },
+  card: { borderWidth: 2, alignItems: "center", gap: 4, paddingHorizontal: 16, paddingVertical: 20 },
   row: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   input: { minWidth: 60, padding: 0, textAlign: "right" },
   errorRow: { flexDirection: "row", alignItems: "center", gap: 6 },

@@ -109,7 +109,7 @@ export function ExpensesScreen() {
     if (query.error && !query.data) {
       return (
         <EmptyState
-          large
+          size="screen"
           tone="neutral"
           icon="wifiOff"
           title="Couldn’t load your expenses"
@@ -121,7 +121,7 @@ export function ExpensesScreen() {
     if (search) {
       return (
         <EmptyState
-          large
+          size="screen"
           icon="search"
           title={`No results for “${search}”`}
           message="Check the spelling, or search by category, note or amount (e.g. “Food” or “18.50”)."
@@ -132,7 +132,7 @@ export function ExpensesScreen() {
     if (filters.categories.length > 0) {
       return (
         <EmptyState
-          large
+          size="screen"
           icon="sliders"
           title="No matching expenses"
           message={`Nothing in ${filters.categories.map((category) => CATEGORY_META[category].label).join(", ")} for ${rangeLabel(month, currentMonth).toLowerCase()}.`}
@@ -143,7 +143,7 @@ export function ExpensesScreen() {
     if (month !== currentMonth) {
       return (
         <EmptyState
-          large
+          size="screen"
           icon="calendar"
           title={`No expenses in ${monthName(month)}`}
           message="Nothing was logged that month."
@@ -153,7 +153,7 @@ export function ExpensesScreen() {
     }
     return (
       <EmptyState
-        large
+        size="hero"
         icon="receipt"
         title="No expenses yet"
         message="Log your first one – it takes about 5 seconds. Your dashboard fills in as you go."

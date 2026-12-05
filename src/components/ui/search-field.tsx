@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
 
 import { useTheme } from "@/theme/use-theme";
@@ -10,9 +11,10 @@ type SearchFieldProps = {
   placeholder: string;
 };
 
-/** Search input from the Expenses screen: subtle fill at rest, brand outline while it has text. */
+/** Search input from the Expenses screen (Figma C1/C3): subtle fill at rest; white with a 2 px border/focus outline while focused. */
 export function SearchField({ value, onChangeText, placeholder }: SearchFieldProps) {
   const { colors, radius, spacing, typography, minTouchTarget } = useTheme();
+  const [focused, setFocused] = useState(false);
   const active = value.length > 0;
 
   return (
@@ -24,12 +26,12 @@ export function SearchField({ value, onChangeText, placeholder }: SearchFieldPro
           gap: spacing.sm,
           paddingLeft: spacing.md,
           borderRadius: radius.md,
-          backgroundColor: active ? colors.surface : colors.surfaceSubtle,
-          borderColor: active ? colors.primary : "transparent",
+          backgroundColor: focused || active ? colors.surface : colors.surfaceSubtle,
+          borderColor: focused ? colors.borderFocus : active ? colors.borderInput : "transparent",
         },
       ]}
     >
-      <Icon name="search" color={colors.textMuted} size={18} />
+      <Icon name="search" color={colors.textMuted} size={20} />
       <TextInput
         value={value}
         onChangeText={onChangeText}
@@ -38,6 +40,8 @@ export function SearchField({ value, onChangeText, placeholder }: SearchFieldPro
         accessibilityLabel={placeholder}
         accessibilityRole="search"
         returnKeyType="search"
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         autoCorrect={false}
         style={[typography.body, styles.input, { color: colors.text }]}
       />
@@ -56,7 +60,7 @@ export function SearchField({ value, onChangeText, placeholder }: SearchFieldPro
 }
 
 const styles = StyleSheet.create({
-  field: { flexDirection: "row", alignItems: "center", borderWidth: 1.5 },
+  field: { flexDirection: "row", alignItems: "center", borderWidth: 2 },
   input: { flex: 1, paddingVertical: 8 },
   clear: { alignItems: "center", justifyContent: "center" },
 });
