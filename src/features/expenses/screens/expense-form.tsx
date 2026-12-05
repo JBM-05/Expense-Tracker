@@ -165,7 +165,7 @@ export function ExpenseForm(props: ExpenseFormProps) {
           headerRight: () => <HeaderTextButton label="Save" strong onPress={save} disabled={saving} />,
         }}
       />
-      {requestError ? <Banner tone="danger" title="Couldn't save the expense" message={requestError} /> : null}
+      {requestError ? <Banner tone="danger" title="Couldn’t save the expense" message={requestError} /> : null}
       <AmountField
         ref={amountRef}
         value={values.amountText}

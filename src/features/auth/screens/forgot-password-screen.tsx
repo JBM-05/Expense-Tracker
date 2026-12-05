@@ -47,7 +47,7 @@ export function ForgotPasswordScreen() {
         Reset your password
       </Text>
       <Text color="textMuted">Enter the email you signed up with. We’ll send you a link to choose a new password.</Text>
-      {formError ? <Banner tone="danger" title="Couldn't send the link" message={formError} /> : null}
+      {formError ? <Banner tone="danger" title="Couldn’t send the link" message={formError} /> : null}
       <Controller
         control={control}
         name="email"

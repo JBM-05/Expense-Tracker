@@ -45,7 +45,7 @@ export function useNotificationPrefs() {
       for (const key of Object.keys(patch) as (keyof NotificationPrefs)[]) delete next[key];
       return next;
     });
-    if ("error" in result) snackbar.show({ message: "Couldn't save that setting. Check your connection and try again.", tone: "info" });
+    if ("error" in result) snackbar.show({ message: "Couldn’t save that setting. Check your connection and try again.", tone: "info" });
     return !("error" in result);
   };
 

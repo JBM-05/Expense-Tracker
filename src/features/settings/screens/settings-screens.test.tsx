@@ -26,7 +26,7 @@ jest.mock("@expo/ui", () => {
 });
 jest.mock("@/features/auth/api", () => ({
   ...jest.requireActual("@/features/auth/api"),
-  useDeleteAccountMutation: () => [mockDeleteAccount],
+  useDeleteAccountMutation: () => [mockDeleteAccount, { isLoading: false }],
   useUpdateMeMutation: () => [mockUpdateMe],
 }));
 jest.mock("@/features/dashboard/api", () => ({
@@ -94,7 +94,7 @@ describe("ProfileScreen (E1, E3)", () => {
     await act(async () => {
       await alert.mock.calls[0][2]![1].onPress!();
     });
-    expect(alert).toHaveBeenLastCalledWith("Couldn't delete your account", expect.any(String));
+    expect(alert).toHaveBeenLastCalledWith("Couldn’t delete your account", expect.any(String));
     expect(store.getState().auth.status).toBe("signedIn");
   });
 });

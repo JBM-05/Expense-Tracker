@@ -72,7 +72,7 @@ export function OnboardingNotificationsScreen() {
         Get a heads-up before you overspend
       </Text>
       <Text color="textMuted">We only send two kinds of notification. You can turn each off in Settings.</Text>
-      {requestError ? <Banner tone="danger" title="Couldn't save your choice" message={requestError} /> : null}
+      {requestError ? <Banner tone="danger" title="Couldn’t save your choice" message={requestError} /> : null}
 
       <View
         accessible

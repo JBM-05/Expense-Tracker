@@ -108,7 +108,7 @@ describe("ExpenseForm (create)", () => {
     await renderForm();
     await fireEvent.changeText(screen.getByLabelText("Amount in LYD"), "10");
     await fireEvent.press(screen.getByRole("button", { name: "Save expense" }));
-    expect(await screen.findByText("Couldn't save the expense")).toBeOnTheScreen();
+    expect(await screen.findByText("Couldn’t save the expense")).toBeOnTheScreen();
     expect(mockBack).not.toHaveBeenCalled();
   });
 });

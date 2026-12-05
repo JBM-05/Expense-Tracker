@@ -37,7 +37,7 @@ export function useDeleteExpenseWithUndo() {
           .unwrap()
           .catch(() => {
             restore();
-            snackbar.show({ message: "Couldn't delete the expense. Check your connection and try again.", tone: "info" });
+            snackbar.show({ message: "Couldn’t delete the expense. Check your connection and try again.", tone: "info" });
           });
       },
     });

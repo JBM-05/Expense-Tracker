@@ -103,12 +103,12 @@ function ExpenseDetail({ expense }: { expense: Expense }) {
       return;
     }
     const result = await attachReceipt({ id: expense.id });
-    snackbar.show({ message: "error" in result ? "Couldn't save the receipt. Try again." : "Receipt saved", tone: "error" in result ? "info" : "success" });
+    snackbar.show({ message: "error" in result ? "Couldn’t save the receipt. Try again." : "Receipt saved", tone: "error" in result ? "info" : "success" });
   };
 
   const dropReceipt = async () => {
     const result = await removeReceipt({ id: expense.id });
-    snackbar.show({ message: "error" in result ? "Couldn't remove the receipt. Try again." : "Receipt removed", tone: "error" in result ? "info" : "success" });
+    snackbar.show({ message: "error" in result ? "Couldn’t remove the receipt. Try again." : "Receipt removed", tone: "error" in result ? "info" : "success" });
   };
 
   return (

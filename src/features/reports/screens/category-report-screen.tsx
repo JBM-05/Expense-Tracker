@@ -18,9 +18,9 @@ import { formatAmount } from "@/lib/money";
 import { useAppSelector } from "@/store/hooks";
 import { useTheme } from "@/theme/use-theme";
 
-import { useGetCategoryReportQuery } from "../api";
+import { useGetCategoryReportQuery, useGetReportSummaryQuery } from "../api";
 import { WeeklyBars } from "../components/weekly-bars";
-import { weekBars } from "../model/report-display";
+import { categoryShares, weekBars } from "../model/report-display";
 
 export function isCategory(value: string | undefined): value is Category {
   return CATEGORIES.includes(value as Category);
@@ -36,6 +36,8 @@ export function CategoryReportScreen({ category }: { category: Category }) {
   const now = new Date();
   const month = monthKeyOf(now, timeZone);
   const report = useGetCategoryReportQuery({ month, category });
+  // The Reports summary (usually cached) gives the same rounded % as the D1 legend.
+  const summaryShares = categoryShares(useGetReportSummaryQuery(month).data?.byCategory ?? []);
   const meta = CATEGORY_META[category];
   const color = categoryColors[category];
 
@@ -45,14 +47,15 @@ export function CategoryReportScreen({ category }: { category: Category }) {
       return (
         <EmptyState
           icon="wifiOff"
-          title="Couldn't load this category"
+          title="Couldn’t load this category"
           message={describeRequestError(report.error)}
           action={<Button title="Try again" variant="secondary" onPress={() => report.refetch()} />}
         />
       );
     }
     const { totalMinor, share, count, weeks, items } = report.data;
-    const summary = `${Math.round(share * 100)}% of ${monthName(month)} spending · ${count} ${count === 1 ? "expense" : "expenses"}`;
+    const percent = summaryShares.find((item) => item.category === category)?.percent ?? Math.round(share * 100);
+    const summary = `${percent}% of ${monthName(month)} spending · ${count} ${count === 1 ? "expense" : "expenses"}`;
     return (
       <>
         <Card style={[styles.summary, { padding: 20, gap: spacing.lg }]}>
@@ -67,21 +70,19 @@ export function CategoryReportScreen({ category }: { category: Category }) {
         <WeeklyBars bars={weekBars(weeks, currency)} color={color} />
         {items.length > 0 ? (
           <Card>
-            {items.map((expense, index) => {
+            {items.map((expense) => {
               const row = describeExpense(expense, now, timeZone, currency);
               // The category is the screen title, so rows show only when.
               const day = formatRelativeDay(expense.occurredAt, now, timeZone);
               const when = day === "Today" || day === "Yesterday" ? formatDayAndTime(expense.occurredAt, now, timeZone) : day;
               return (
-                <View key={expense.id}>
-                  {index > 0 ? <View style={[styles.divider, { backgroundColor: colors.border }]} /> : null}
-                  <ExpenseRow
-                    {...row}
-                    subtitle={when}
-                    iconColor={color}
-                    onPress={() => router.push({ pathname: "/expenses/[id]", params: { id: expense.id } }, { withAnchor: true })}
-                  />
-                </View>
+                <ExpenseRow
+                  key={expense.id}
+                  {...row}
+                  subtitle={when}
+                  iconColor={color}
+                  onPress={() => router.push({ pathname: "/expenses/[id]", params: { id: expense.id } }, { withAnchor: true })}
+                />
               );
             })}
           </Card>
@@ -108,5 +109,4 @@ export function CategoryReportScreen({ category }: { category: Category }) {
 const styles = StyleSheet.create({
   fill: { flex: 1, gap: 2 },
   summary: { flexDirection: "row", alignItems: "center" },
-  divider: { height: StyleSheet.hairlineWidth, marginLeft: 68 },
 });

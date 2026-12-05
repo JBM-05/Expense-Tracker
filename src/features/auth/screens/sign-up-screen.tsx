@@ -68,7 +68,7 @@ export function SignUpScreen() {
       <Text variant="title" accessibilityRole="header">
         Create your account
       </Text>
-      {formError ? <Banner tone="danger" title="Couldn't create your account" message={formError} /> : null}
+      {formError ? <Banner tone="danger" title="Couldn’t create your account" message={formError} /> : null}
       <Controller
         control={control}
         name="name"

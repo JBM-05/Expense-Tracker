@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import { Alert, StyleSheet, View } from "react-native";
+import { AccessibilityInfo, ActivityIndicator, Alert, Modal, StyleSheet, View } from "react-native";
 
 import { Card } from "@/components/ui/card";
 import { ListRow, RowGroup, SectionLabel } from "@/components/ui/rows";
@@ -30,14 +30,14 @@ export function ProfileScreen() {
   const dispatch = useAppDispatch();
   const { colors, spacing } = useTheme();
   const user = useAppSelector(selectCurrentUser);
-  const [deleteAccount] = useDeleteAccountMutation();
+  const [deleteAccount, deletion] = useDeleteAccountMutation();
 
   const openPrivacyPolicy = () => {
     if (!PRIVACY_POLICY_URL) {
       comingSoon("Privacy policy", "The privacy policy will be linked here before release.");
       return;
     }
-    WebBrowser.openBrowserAsync(PRIVACY_POLICY_URL).catch(() => Alert.alert("Couldn't open the privacy policy", "Check your connection and try again."));
+    WebBrowser.openBrowserAsync(PRIVACY_POLICY_URL).catch(() => Alert.alert("Couldn’t open the privacy policy", "Check your connection and try again."));
   };
 
   const confirmDeleteAccount = () =>
@@ -50,9 +50,11 @@ export function ProfileScreen() {
           text: "Delete account",
           style: "destructive",
           onPress: async () => {
+            if (deletion.isLoading) return;
+            AccessibilityInfo.announceForAccessibility("Deleting your account");
             const result = await deleteAccount();
             if ("error" in result) {
-              Alert.alert("Couldn't delete your account", describeRequestError(result.error));
+              Alert.alert("Couldn’t delete your account", describeRequestError(result.error));
               return;
             }
             dispatch(signedOut());
@@ -82,7 +84,11 @@ export function ProfileScreen() {
             </Text>
           </View>
         </Card>
-      ) : null}
+      ) : (
+        <Card style={[styles.account, styles.loading, { padding: spacing.lg }]}>
+          <ActivityIndicator accessibilityLabel="Loading your profile" color={colors.primary} />
+        </Card>
+      )}
 
       <SectionLabel>Account</SectionLabel>
       <RowGroup>
@@ -108,6 +114,18 @@ export function ProfileScreen() {
         <ListRow icon="logOut" label="Log out" onPress={() => dispatch(signedOut())} />
         <ListRow icon="trash" label="Delete account" tone="danger" onPress={confirmDeleteAccount} />
       </RowGroup>
+
+      {/* E3: while the account is being deleted nothing else can be tapped, and the wait is visible and announced. */}
+      <Modal transparent visible={deletion.isLoading} animationType="fade" statusBarTranslucent onRequestClose={() => {}}>
+        <View style={[styles.overlay, { backgroundColor: colors.scrim }]}>
+          <Card style={[styles.progress, { padding: spacing.xl, gap: spacing.md }]}>
+            <ActivityIndicator color={colors.primary} />
+            <Text variant="headline" accessibilityRole="alert">
+              Deleting your account…
+            </Text>
+          </Card>
+        </View>
+      </Modal>
     </Screen>
   );
 }
@@ -116,4 +134,7 @@ const styles = StyleSheet.create({
   account: { flexDirection: "row", alignItems: "center" },
   avatar: { width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center" },
   fill: { flex: 1, gap: 2 },
+  loading: { minHeight: 90, justifyContent: "center" },
+  overlay: { flex: 1, alignItems: "center", justifyContent: "center" },
+  progress: { flexDirection: "row", alignItems: "center" },
 });

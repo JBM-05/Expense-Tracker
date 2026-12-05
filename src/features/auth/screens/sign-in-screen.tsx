@@ -63,7 +63,7 @@ export function SignInScreen() {
         </Text>
         <Text color="textMuted">Log an expense in seconds and see where your money goes.</Text>
       </View>
-      {formError ? <Banner tone="danger" title="Couldn't log in" message={formError} /> : null}
+      {formError ? <Banner tone="danger" title="Couldn’t log in" message={formError} /> : null}
       <Controller
         control={control}
         name="email"
