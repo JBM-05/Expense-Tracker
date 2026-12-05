@@ -17,6 +17,20 @@ Five reviewers each took one area. Their full reports are in this folder, one fi
 
 I re-checked every high-severity finding below, and the main medium ones, in the code.
 
+## Status (branch `fix/figma-audit`)
+
+Every finding below was fixed on `fix/figma-audit`, except:
+
+- **Intentional:** the items under "Intentional" and "Where the code is better than Figma".
+- **Not changed, with reasons:**
+  - **A7 Back button:** the account already exists at that step, so going back to sign-up would mean signing out.
+  - **A3 Face ID button:** biometric unlock is an unbuilt feature, not a fidelity fix.
+  - **A7 currency chevron:** only LYD exists.
+  - **Bell destination and the dark segmented-control border:** Figma doesn't specify them.
+  - **B4 12 pt section gap:** the other Add expense frames use 16.
+  - **D2 whole-number week labels:** kept as in Figma.
+- **iOS:** still unverified. There is no iOS simulator on Windows.
+
 **Overall:** copy is almost exact across all 32 frames, and the light colour tokens, spacing, radii and type scale match Figma exactly. The differences are four broken or misleading behaviours, a few dark-mode token gaps, and a long tail of spacing and polish issues.
 
 ## Fix first (high)
