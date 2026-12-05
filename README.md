@@ -4,6 +4,7 @@ PocketWise is an expense tracker for university students, for iOS and Android. A
 
 - Architecture, decisions and sources: [docs/architecture.md](docs/architecture.md)
 - Product proposal: [docs/proposal/](docs/proposal/)
+- Figma vs app audit and what was fixed: [docs/figma-audit/](docs/figma-audit/README.md)
 
 ## Why PocketWise
 
@@ -21,7 +22,7 @@ The app has four tabs (Home, Expenses, Reports, Profile) and an Add Expense scre
 
 ## Current status
 
-This repository holds the mobile app. All 32 Figma screens are built and run on a mock API until the Express API exists. The native parts (offline sync, camera, biometrics, notifications) follow in later sprints (see [docs/architecture.md § 8](docs/architecture.md#8-planned-work-by-sprint)).
+This repository holds the mobile app. All 32 Figma screens are built and run on a mock API until the Express API exists. A screen-by-screen audit against Figma found and fixed the remaining differences (see [docs/figma-audit/](docs/figma-audit/README.md)). Most native parts (offline sync, camera, biometrics, scheduled notifications) follow in later sprints (see [docs/architecture.md § 8](docs/architecture.md#8-planned-work-by-sprint)).
 
 | Area | Status |
 | --- | --- |
@@ -32,10 +33,13 @@ This repository holds the mobile app. All 32 Figma screens are built and run on 
 | Reports donut and category drill-down, profile, budget sheet, account deletion (D1–D2, E1–E3) | Done on the mock API |
 | States: offline, 80% warning, over budget, network error (F1, F2, F4) | Done on the mock API |
 | Dark mode and Android pass (F5–F8) | Checked on the Android emulator (API 36): light and dark, 200% text size, system back, every flow on the mock API. Not yet checked on iOS devices or with TalkBack/VoiceOver running |
+| Figma fidelity audit fixes: dark-mode tokens, focus outlines, Material 3 navigation bar on Android, receipt card on expense detail, loading states | Done; lint, type check and tests pass. Not yet re-checked on the emulator or on iOS |
+| Splash screen and app icons | Done: the PocketWise wallet mark from Figma on teal, with a dark splash. SVG sources are in `assets/brand/` |
+| Notification permission (A8 and the alert switches) | Done: the system prompt appears only when the user turns notifications on |
 | API client: timeouts, session refresh, response checks | Done |
 | Local SQLite database (offline queue and cache tables) | Done |
 | Money and month/time-zone helpers, with tests | Done |
-| Offline sync, receipt camera, biometric lock, scheduled notifications (F3) | Sprint 4 (switches and screens are in place, and the notification permission is requested; the rest of the native parts are not) |
+| Offline sync, receipt camera, biometric lock, scheduled notifications (F3) | Sprint 4 (switches and screens are in place; the native parts are not) |
 | Edit profile, change password, CSV export | No Figma screens yet; the rows show a "coming soon" message |
 | App identifiers (iOS bundle ID, Android package name) | Not chosen yet; needed before the first store build |
 | Express + MongoDB API | Planned (separate package from Sprint 2) |
@@ -74,6 +78,7 @@ Until the API exists, development builds can run against a **mock API** that ans
 | `expo-symbols` | SF Symbols on iOS and Material Symbols on Android. |
 | `expo-crypto` | Generates the `clientId` (UUID) for each new expense, so offline replays can't create duplicates. |
 | `expo-splash-screen`, `expo-status-bar`, `expo-system-ui` | Splash screen, status bar and system colours. |
+| `expo-notifications` | Asks for notification permission and creates the Android notification channel. Local notifications only; scheduling comes in Sprint 4. |
 | `@expo/ui` | Native switches and date/time pickers. |
 | `@shopify/flash-list` | The grouped expenses list (recycled rows, sticky day headers). |
 | `react-native-svg` | The Reports donut chart. |
@@ -149,7 +154,7 @@ You can also start straight on a platform with `npm run android` or `npm run ios
 $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"; npx expo run:android
 ```
 
-`ANDROID_HOME` must point to the Android SDK, or the build stops with "SDK location not found". The command creates the `android/` folder (git ignores it). It also adds a placeholder package name (`com.anonymous.pocketwise`) to `app.json` and changes the `android` and `ios` scripts in `package.json`. Don't commit those two changes until the real package name is chosen.
+`ANDROID_HOME` must point to the Android SDK, or the build stops with "SDK location not found". After changing the icon, splash or config plugins in `app.json`, regenerate the native project with `npx expo prebuild --platform android --clean` before building. `--clean` also deletes `android/local.properties`, so keep `ANDROID_HOME` set. The command creates the `android/` folder (git ignores it). It also adds a placeholder package name (`com.anonymous.pocketwise`) to `app.json` and changes the `android` and `ios` scripts in `package.json`. Don't commit those two changes until the real package name is chosen.
 
 If the emulator shows **"Unable to load script"**, the app can't reach the development server. Forward the port, then reload the app:
 
@@ -189,9 +194,13 @@ src/
   lib/            API client, token storage, SQLite database, money and date helpers
   theme/          colours, spacing and text sizes from Figma, for light and dark mode
   contracts/      zod schemas for API data, to be shared with the Express API
+assets/
+  images/         app icon, adaptive icon, splash and notification icon (generated)
+  brand/          SVG sources for those images, made from the Figma wallet mark
 docs/
   architecture.md decisions, rules and sources
   proposal/       the capstone proposal
+  figma-audit/    the Figma vs app audit and the status of each finding
 ```
 
 Imports may only go "down" this list: routes use features, features use shared components, the store and `lib`, and `lib` uses only `contracts`. A feature may use another feature's `api.ts` and `model/`, but never its screens or components. ESLint fails the build if a file breaks these rules. [docs/architecture.md § 2](docs/architecture.md#2-folder-structure-and-dependency-rules) explains each folder in detail.
