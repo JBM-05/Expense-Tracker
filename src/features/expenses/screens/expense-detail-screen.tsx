@@ -4,9 +4,8 @@ import { ActionSheetIOS, ActivityIndicator, Alert, Linking, Platform, StyleSheet
 import { Button } from "@/components/ui/button";
 import { IconBadge } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Icon } from "@/components/ui/icon";
 import { IconButton } from "@/components/ui/icon-button";
-import { ListRow, RowGroup, SectionLabel } from "@/components/ui/rows";
+import { ListRow, RowGroup } from "@/components/ui/rows";
 import { Screen } from "@/components/ui/screen";
 import { useSnackbar } from "@/components/ui/snackbar";
 import { Text } from "@/components/ui/text";
@@ -22,6 +21,7 @@ import { useTheme } from "@/theme/use-theme";
 
 import { useAttachReceiptMutation, useGetExpenseQuery, useRemoveReceiptMutation } from "../api";
 import { HeaderTextButton } from "../components/header-text-button";
+import { ReceiptTile } from "../components/receipt-tile";
 import { useDeleteExpenseWithUndo } from "../hooks/use-delete-expense";
 import { CATEGORY_META } from "../model/categories";
 
@@ -64,7 +64,7 @@ export function ExpenseDetailScreen({ id }: { id: string }) {
     <Screen>
       <EmptyState
         icon="alertCircle"
-        title="Couldn't load this expense"
+        title="Couldn’t load this expense"
         message={describeRequestError(error)}
         action={<Button title="Try again" variant="secondary" onPress={refetch} />}
       />
@@ -75,7 +75,7 @@ export function ExpenseDetailScreen({ id }: { id: string }) {
 function ExpenseDetail({ expense }: { expense: Expense }) {
   const router = useRouter();
   const snackbar = useSnackbar();
-  const { categoryColors, colors, radius, spacing } = useTheme();
+  const { categoryColors, colors, spacing } = useTheme();
   const user = useAppSelector(selectCurrentUser);
   const deleteWithUndo = useDeleteExpenseWithUndo();
   const [attachReceipt, attaching] = useAttachReceiptMutation();
@@ -134,33 +134,21 @@ function ExpenseDetail({ expense }: { expense: Expense }) {
         </Text>
       </View>
 
+      {/* Figma C4: both rows open the edit form, where category and date change. */}
       <RowGroup>
-        <ListRow icon={meta.icon} label="Category" value={meta.label} />
-        <ListRow icon="calendar" label="Date" value={formatDayAndTime(expense.occurredAt, new Date(), timeZone)} />
+        <ListRow icon={meta.icon} label="Category" value={meta.label} onPress={edit} />
+        <ListRow icon="calendar" label="Date" value={formatDayAndTime(expense.occurredAt, new Date(), timeZone)} onPress={edit} />
       </RowGroup>
 
-      <SectionLabel>Receipt</SectionLabel>
-      {expense.receiptId ? (
-        <View style={{ gap: spacing.md }}>
-          <View
-            accessible
-            accessibilityRole="image"
-            accessibilityLabel="Receipt photo"
-            style={[styles.thumbnail, { backgroundColor: colors.surfaceSubtle, borderColor: colors.border, borderRadius: radius.lg }]}
-          >
-            <Icon name="receipt" color={colors.textMuted} size={40} />
-          </View>
-          <View style={[styles.buttons, { gap: spacing.md }]}>
-            <Button title="Retake" icon="camera" variant="secondary" style={styles.fill} loading={attaching.isLoading} onPress={takePhoto} />
-            <Button title="Remove" icon="trash" variant="destructive" style={styles.fill} loading={removing.isLoading} onPress={dropReceipt} />
-          </View>
-        </View>
-      ) : (
-        <Button title="Add receipt photo" icon="camera" variant="secondary" loading={attaching.isLoading} onPress={takePhoto} />
-      )}
+      <Text variant="callout" color="textMuted" accessibilityRole="header">
+        Receipt
+      </Text>
+      <View accessibilityState={{ busy: attaching.isLoading || removing.isLoading }}>
+        <ReceiptTile state={expense.receiptId ? "attached" : "none"} onTakePhoto={takePhoto} onChooseFromLibrary={takePhoto} onRemove={dropReceipt} />
+      </View>
 
       <View style={styles.spacer} />
-      <Button title="Delete expense" icon="trash" variant="destructive" onPress={remove} />
+      <Button title="Delete expense" variant="destructive" onPress={remove} />
     </Screen>
   );
 }
@@ -169,8 +157,5 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   hero: { alignItems: "center" },
   centerText: { textAlign: "center" },
-  thumbnail: { height: 160, alignItems: "center", justifyContent: "center", borderWidth: StyleSheet.hairlineWidth },
-  buttons: { flexDirection: "row" },
-  fill: { flex: 1 },
   spacer: { flexGrow: 1 },
 });

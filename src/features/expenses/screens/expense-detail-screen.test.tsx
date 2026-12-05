@@ -65,7 +65,9 @@ describe("ExpenseDetailScreen (C4, C5)", () => {
     expect(screen.getByLabelText("Lunch at campus café, 18.50 LYD, Food")).toBeOnTheScreen();
     expect(screen.getByLabelText("Category, Food")).toBeOnTheScreen();
     expect(screen.getByLabelText(/^Date, .*1:20 PM$/)).toBeOnTheScreen();
-    expect(screen.getByRole("image", { name: "Receipt photo" })).toBeOnTheScreen();
+    expect(screen.getByText("Receipt attached")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Retake receipt photo" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Remove receipt photo" })).toBeOnTheScreen();
   });
 
   it("confirms with the Figma copy, then goes back and offers Undo", async () => {

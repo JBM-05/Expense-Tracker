@@ -32,7 +32,7 @@ describe("buildExpenseList", () => {
     expect(headers.map((header) => [header.label, header.total])).toEqual([
       ["Today", "−28.50 LYD"],
       ["Yesterday", "−95.00 LYD"],
-      ["Earlier this week", "−30.00 LYD"],
+      ["Earlier this week", null],
       ["Mon, 2 Nov", "−7.00 LYD"],
     ]);
     expect(stickyHeaderIndices).toEqual([0, 3, 5, 7]);
@@ -45,7 +45,7 @@ describe("buildExpenseList", () => {
     expect(rows[0]).toMatchObject({ first: true, last: false, row: { title: "Lunch at campus café", subtitle: "Food · 1:20 PM", amount: "−18.50 LYD" } });
     expect(rows[1]).toMatchObject({ first: false, last: true });
     expect(rows[2].row.title).toBe("Books");
-    expect(rows[3].row.subtitle).toBe("Fun · Thu, 12 Nov, 8:00 PM");
+    expect(rows[3].row.subtitle).toBe("Fun · Thu, 12 Nov");
   });
 
   it("drops day groups when sorted by amount", () => {

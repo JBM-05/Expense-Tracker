@@ -79,8 +79,9 @@ export function ExpenseFilterScreen() {
   return (
     <SafeAreaView edges={["bottom", "left", "right"]} style={{ backgroundColor: colors.surface }}>
       <SheetHeader title="Filter & sort" onClose={() => router.back()} />
-      <ScrollView contentContainerStyle={{ padding: spacing.xl, gap: spacing.md }}>
-        <Text variant="headline" accessibilityRole="header">
+      {/* Figma C2: content starts 8 below the header, 14 between labels and controls. */}
+      <ScrollView contentContainerStyle={{ paddingHorizontal: spacing.xl, paddingTop: spacing.sm, paddingBottom: spacing.lg, gap: 14 }}>
+        <Text variant="callout" color="textMuted" accessibilityRole="header">
           Date range
         </Text>
         <SegmentedControl label="Date range" options={RANGE_OPTIONS} value={range} onChange={setRange} />
@@ -98,7 +99,7 @@ export function ExpenseFilterScreen() {
           </View>
         ) : null}
 
-        <Text variant="headline" accessibilityRole="header" style={{ marginTop: spacing.md }}>
+        <Text variant="callout" color="textMuted" accessibilityRole="header">
           Categories
         </Text>
         <View style={[styles.wrap, { gap: spacing.sm }]}>
@@ -107,13 +108,13 @@ export function ExpenseFilterScreen() {
           ))}
         </View>
 
-        <Text variant="headline" accessibilityRole="header" style={{ marginTop: spacing.md }}>
+        <Text variant="callout" color="textMuted" accessibilityRole="header">
           Sort by
         </Text>
         <SegmentedControl label="Sort by" options={SORT_OPTIONS} value={sort} onChange={setSort} />
       </ScrollView>
       <View style={[styles.row, { gap: spacing.md, paddingHorizontal: spacing.xl, paddingVertical: spacing.md }]}>
-        <Button title="Reset" variant="secondary" onPress={reset} />
+        <Button title="Reset" variant="secondary" style={styles.fill} onPress={reset} />
         <Button title={showTitle} accessibilityLabel={showTitle} style={styles.fill} onPress={apply} />
       </View>
     </SafeAreaView>
