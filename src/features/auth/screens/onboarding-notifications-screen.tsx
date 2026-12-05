@@ -9,6 +9,7 @@ import { StepIndicator } from "@/components/ui/progress";
 import { Screen } from "@/components/ui/screen";
 import { Text } from "@/components/ui/text";
 import { describeRequestError } from "@/lib/api/errors";
+import { requestNotificationPermission } from "@/lib/notifications";
 import { useAppDispatch } from "@/store/hooks";
 import { useTheme } from "@/theme/use-theme";
 
@@ -19,9 +20,10 @@ import { onboardingFinished } from "../model/auth-slice";
 const SYSTEM_NAME = Platform.OS === "ios" ? "iOS" : "Android";
 
 /**
- * Figma A8 Enable notifications (onboarding step 3 of 3). The choice is saved to
- * the profile. The system permission prompt and the scheduling of local
- * notifications arrive with expo-notifications in Sprint 4.
+ * Figma A8 Enable notifications (onboarding step 3 of 3). "Turn on notifications"
+ * shows the system permission prompt; budget alerts are saved as on only if the
+ * user allows it. Saying no still finishes onboarding. Scheduling the local
+ * notifications arrives in Sprint 4.
  */
 export function OnboardingNotificationsScreen() {
   const dispatch = useAppDispatch();
@@ -33,8 +35,9 @@ export function OnboardingNotificationsScreen() {
   const save = async (enable: boolean) => {
     setSaving(enable ? "on" : "off");
     setRequestError(null);
+    const allowed = enable && (await requestNotificationPermission()) === "granted";
     // The daily reminder is optional: it stays off until the user turns it on in Settings.
-    const result = await updateMe({ notifications: { budgetAlerts: enable, dailyReminder: false } });
+    const result = await updateMe({ notifications: { budgetAlerts: allowed, dailyReminder: false } });
     setSaving(null);
     if ("error" in result) {
       setRequestError(describeRequestError(result.error));
