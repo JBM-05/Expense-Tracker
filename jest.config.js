@@ -6,6 +6,8 @@ const transformable = ['immer', 'temporal-polyfill', 'temporal-spec', 'temporal-
 
 module.exports = {
   preset: 'jest-expo',
+  // Tests live in test/, at the same path as the source file they cover (src/lib/money.ts -> test/lib/money.test.ts).
+  testMatch: ['<rootDir>/test/**/*.test.{ts,tsx}'],
   setupFiles: [...(expoPreset.setupFiles ?? []), '<rootDir>/jest.setup.js'],
   transformIgnorePatterns: expoPreset.transformIgnorePatterns.map((pattern) =>
     pattern.startsWith('/node_modules/(?!(') ? pattern.replace('/node_modules/(?!(', `/node_modules/(?!(${transformable.join('|')}|`) : pattern,
