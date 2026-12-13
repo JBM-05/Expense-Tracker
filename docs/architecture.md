@@ -42,7 +42,7 @@ src/
 
 The features are `auth`, `dashboard`, `expenses`, `reports` and `settings`. Budgets belong to `dashboard` and `settings` until they need their own folder.
 
-Files use kebab-case. There are no barrel `index.ts` files, because barrels slow Fast Refresh and hide import cycles. Tests sit next to the code they test (`money.ts` and `money.test.ts`).
+Files use kebab-case. There are no barrel `index.ts` files, because barrels slow Fast Refresh and hide import cycles. Tests live in the top-level `test/` folder, at the same path as the file they test (`src/lib/money.ts` is tested by `test/lib/money.test.ts`), and import it through the `@/` alias. Jest only runs tests in `test/`. Each test case has a short comment above it that says what it checks.
 
 **Dependency rules** (enforced by `eslint-plugin-boundaries` in `eslint.config.js`):
 
